@@ -1,0 +1,1729 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aula 01 — Programação Desktop (Python) — ETEAVS</title>
+
+    <style>
+        :root {
+            --slide-w: 1280px;
+            --slide-h: 720px;
+
+            --bg: #ffffff;
+            --ink: #0f172a;
+            --muted: #475569;
+            --line: #e2e8f0;
+            --soft: #f8fafc;
+            --soft2: #f1f5f9;
+
+            --a1: #2563eb;
+            /* azul */
+            --a2: #0ea5e9;
+            /* ciano */
+            --a3: #10b981;
+            /* verde */
+            --a4: #f59e0b;
+            /* âmbar */
+            --a5: #8b5cf6;
+            /* roxo */
+
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+            --radius: 18px;
+            --radius2: 14px;
+            --pad: 46px;
+
+            --shadow: 0 18px 55px rgba(0, 0, 0, .30);
+            --shadow2: 0 10px 26px rgba(2, 6, 23, .10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1220;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        /* Topbar (não imprime) */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 10px 12px;
+            background: rgba(11, 18, 32, .78);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .topbar .left {
+            font-weight: 850;
+            font-size: 13px;
+            letter-spacing: .2px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .10);
+            border: 1px solid rgba(255, 255, 255, .14);
+            font-weight: 850;
+            font-size: 12px;
+        }
+
+        .topbar .right {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid rgba(255, 255, 255, .16);
+            background: rgba(255, 255, 255, .06);
+            color: #e5e7eb;
+            padding: 8px 10px;
+            border-radius: 12px;
+            font-weight: 850;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, .10);
+        }
+
+        .btn.primary {
+            background: rgba(255, 255, 255, .16);
+            color: #0b1220;
+            border-color: rgba(255, 255, 255, .22);
+        }
+
+        /* Stage */
+        .stage {
+            height: calc(100vh - 52px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .deck {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Slide */
+        .slide {
+            width: var(--slide-w);
+            height: var(--slide-h);
+            background: var(--bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            transform-origin: center center;
+            border: 1px solid rgba(2, 6, 23, .08);
+        }
+
+        /* Faixa superior (título) */
+        .slide-top {
+            height: 64px;
+            background:
+                linear-gradient(90deg, rgba(37, 99, 235, .10), rgba(14, 165, 233, .06) 35%, rgba(255, 255, 255, 0) 75%),
+                linear-gradient(0deg, rgba(2, 6, 23, .04), rgba(2, 6, 23, .00));
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--pad);
+            gap: 14px;
+        }
+
+        .slide-top .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .mark {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--a1), var(--a2));
+            box-shadow: 0 0 0 5px rgba(37, 99, 235, .12);
+            flex: 0 0 auto;
+        }
+
+        .school {
+            font-weight: 950;
+            font-size: 14px;
+            color: var(--ink);
+            letter-spacing: .2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 760px;
+        }
+
+        .slide-top .right {
+            font-weight: 900;
+            font-size: 13px;
+            color: var(--muted);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /* Conteúdo */
+        .content {
+            padding: 18px var(--pad) 76px;
+            height: calc(var(--slide-h) - 64px);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 52px;
+            line-height: 1.06;
+            letter-spacing: -0.35px;
+            color: var(--ink);
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 24px;
+            color: var(--muted);
+            line-height: 1.25;
+            font-weight: 800;
+        }
+
+        /* Chips */
+        .chiprow {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--soft);
+            font-weight: 900;
+            color: var(--ink);
+            font-size: 14px;
+            box-shadow: 0 6px 14px rgba(2, 6, 23, .06);
+        }
+
+        .chip svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .c-blue svg {
+            color: var(--a1);
+        }
+
+        .c-cyan svg {
+            color: var(--a2);
+        }
+
+        .c-green svg {
+            color: var(--a3);
+        }
+
+        .c-amber svg {
+            color: var(--a4);
+        }
+
+        .c-purple svg {
+            color: var(--a5);
+        }
+
+        /* Grids */
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1.12fr .88fr;
+            gap: 16px;
+            align-items: start;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .grid3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+            align-items: start;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Cards */
+        .box {
+            position: relative;
+            border: 1px solid var(--line);
+            background: var(--soft);
+            border-radius: var(--radius);
+            padding: 16px 16px 16px 18px;
+            box-shadow: var(--shadow2);
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .box::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: linear-gradient(180deg, rgba(37, 99, 235, .90), rgba(14, 165, 233, .65));
+            opacity: .55;
+        }
+
+        .box.alt {
+            background: var(--soft2);
+        }
+
+        .box.alt::before {
+            background: linear-gradient(180deg, rgba(16, 185, 129, .85), rgba(245, 158, 11, .65));
+            opacity: .45;
+        }
+
+        .box.warn::before {
+            background: linear-gradient(180deg, rgba(245, 158, 11, .95), rgba(239, 68, 68, .60));
+            opacity: .45;
+        }
+
+        .box h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: .55px;
+            color: var(--muted);
+            font-weight: 950;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .box h3 svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .i-blue {
+            color: var(--a1);
+        }
+
+        .i-cyan {
+            color: var(--a2);
+        }
+
+        .i-green {
+            color: var(--a3);
+        }
+
+        .i-amber {
+            color: var(--a4);
+        }
+
+        .i-purple {
+            color: var(--a5);
+        }
+
+        .box p,
+        .box li {
+            margin: 0;
+            font-size: 22px;
+            line-height: 1.45;
+            color: var(--ink);
+            font-weight: 760;
+        }
+
+        .box ul {
+            margin: 10px 0 0 22px;
+        }
+
+        .box li {
+            margin: 8px 0;
+        }
+
+        .note {
+            font-size: 18px;
+            color: var(--muted);
+            font-weight: 800;
+            line-height: 1.35;
+        }
+
+        /* ====== BLOCO DE CÓDIGO (corrigido) ======
+       - evita barras horizontais desnecessárias
+       - remove "espaços fantasmas" via JS (normalize)
+       - botão copiar
+    */
+        .codewrap {
+            position: relative;
+            border-radius: var(--radius2);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: #fff;
+        }
+
+        .codewrap.out {
+            border-style: dashed;
+            border-color: #94a3b8;
+        }
+
+        .copybtn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 5;
+            border: 1px solid var(--line);
+            background: rgba(248, 250, 252, .95);
+            color: var(--ink);
+            padding: 7px 10px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 18px rgba(2, 6, 23, .08);
+        }
+
+        .copybtn:hover {
+            background: rgba(241, 245, 249, .98);
+        }
+
+        .copybtn svg {
+            width: 16px;
+            height: 16px;
+            color: var(--a1);
+        }
+
+        pre.code,
+        pre.out {
+            margin: 0;
+            padding: 12px 12px 12px 12px;
+            font-family: var(--mono);
+            font-size: 18px;
+            line-height: 1.5;
+            color: #0f172a;
+
+            /* AQUI está a correção principal */
+            white-space: pre-wrap;
+            /* mantém \n e quebra linhas longas */
+            overflow-wrap: anywhere;
+            /* quebra palavras grandes */
+            word-break: break-word;
+
+            /* sem barra horizontal “à toa” */
+            overflow-x: hidden;
+            overflow-y: auto;
+
+            tab-size: 2;
+        }
+
+        /* dá espaço pro botão não ficar em cima do texto */
+        pre.code,
+        pre.out {
+            padding-top: 44px;
+        }
+
+        /* Steps */
+        .step {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin: 8px 0;
+        }
+
+        .n {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            border: 1px solid var(--line);
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 950;
+            color: var(--ink);
+            flex: 0 0 auto;
+            box-shadow: 0 4px 12px rgba(2, 6, 23, .06);
+        }
+
+        .t {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1.35;
+        }
+
+        /* Callout */
+        .callout {
+            border: 1px solid var(--line);
+            background: #ffffff;
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            box-shadow: 0 10px 22px rgba(2, 6, 23, .08);
+        }
+
+        .callout svg {
+            width: 22px;
+            height: 22px;
+            flex: 0 0 auto;
+            color: var(--a1);
+        }
+
+        .callout .text {
+            font-size: 19px;
+            color: var(--muted);
+            font-weight: 850;
+            line-height: 1.35;
+        }
+
+        /* Footer */
+        .footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 12px var(--pad);
+            border-top: 1px solid var(--line);
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, .92);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-weight: 900;
+            font-size: 13px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, .25);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .15s ease, transform .15s ease;
+            z-index: 9999;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+
+        /* List mode */
+        .list-mode .stage {
+            height: auto;
+            align-items: flex-start;
+            padding: 18px 14px 40px;
+        }
+
+        .list-mode .deck {
+            display: grid;
+            gap: 20px;
+            justify-items: center;
+            width: 100%;
+        }
+
+        /* Print */
+        @media print {
+            .topbar {
+                display: none !important;
+            }
+
+            .toast {
+                display: none !important;
+            }
+
+            body {
+                background: #fff !important;
+            }
+
+            .stage {
+                height: auto !important;
+                padding: 0 !important;
+            }
+
+            .deck {
+                display: block !important;
+            }
+
+            .slide {
+                display: block !important;
+                transform: none !important;
+                width: 29.7cm !important;
+                height: 21.0cm !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            /* botão copiar não imprime */
+            .copybtn {
+                display: none !important;
+            }
+
+            /* evita scroll dentro do código ao imprimir */
+            pre.code,
+            pre.out {
+                overflow: visible !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="left">
+            <span class="pill" id="status">Slide 1/18</span>
+            <span>ETEAVS • Programação Desktop (Python) • Aula 01</span>
+        </div>
+        <div class="right">
+            <button class="btn" onclick="prev()">◀</button>
+            <button class="btn" onclick="next()">▶</button>
+            <button class="btn" onclick="toggleList()">Modo lista</button>
+            <button class="btn primary" onclick="window.print()">Salvar em PDF</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="deck" id="deck">
+
+            <!-- ICONS -->
+            <template id="ic-info">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" stroke="currentColor" stroke-width="2" />
+                    <path d="M12 10v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <path d="M12 7h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-code">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M8 9 5 12l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M16 9 19 12l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M14 7 10 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-check">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </template>
+            <template id="ic-folder">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
+                        stroke="currentColor" stroke-width="2" />
+                </svg>
+            </template>
+            <template id="ic-bolt">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M13 2 3 14h7l-1 8 12-14h-7l-1-6Z" stroke="currentColor" stroke-width="2"
+                        stroke-linejoin="round" />
+                </svg>
+            </template>
+            <template id="ic-plus">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-copy">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M9 9h10v10H9V9Z" stroke="currentColor" stroke-width="2" />
+                    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+
+            <!-- SLIDE 1 -->
+            <section class="slide" data-title="Capa">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Escola Técnica Estadual Ariano Vilar Suassuna (ETEAVS)</div>
+                    </div>
+                    <div class="right">Aula 01 • Semana 1 • 19h–22h</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Programação Desktop (Python)</h1>
+                    <p class="subtitle">Aula 01 — Colab + Primeiros Programas + Organização</p>
+
+                    <div class="chiprow">
+                        <span class="chip c-blue"><span class="ico" data-icon="ic-plus"></span> Exemplo ao vivo</span>
+                        <span class="chip c-green"><span class="ico" data-icon="ic-check"></span> Saída esperada</span>
+                        <span class="chip c-amber"><span class="ico" data-icon="ic-bolt"></span> Prática final</span>
+                    </div>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Objetivos de hoje</h3>
+                            <ul>
+                                <li>Usar o <b>Google Colab</b> para guardar e organizar códigos.</li>
+                                <li>Executar os primeiros programas: <b>print</b>, texto e formatação.</li>
+                                <li>Dominar o ciclo: <b>editar → executar → corrigir</b>.</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Produto da aula</h3>
+                            <ul>
+                                <li>Notebook no Drive com nome padrão</li>
+                                <li>Exemplos rodando (print + formatação)</li>
+                                <li>Mini-desafio + exercícios iniciados</li>
+                            </ul>
+                            <div class="callout" style="margin-top:12px;">
+                                <span class="ico" data-icon="ic-info"></span>
+                                <div class="text">Hoje é aula para destravar. Todo mundo precisa rodar código.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Professor: Ailson Gomes de Oliveira</div>
+                    <div>Slide 1</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2 -->
+            <section class="slide" data-title="Roteiro">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Aula 01 — Roteiro</div>
+                    </div>
+                    <div class="right">4h • exemplo → réplica → prática</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Roteiro da noite</h1>
+                    <p class="subtitle">Você vê → eu faço ao vivo → você repete → prática final</p>
+
+                    <div class="grid3">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Bloco 1 (≈50min)</h3>
+                            <ul>
+                                <li>O que é desktop</li>
+                                <li>Como será o semestre</li>
+                                <li>Colab e organização</li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Bloco 2 (≈50min)</h3>
+                            <ul>
+                                <li>Primeiros códigos</li>
+                                <li>print e formatação</li>
+                                <li>Erros comuns</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Blocos 3–4 (≈2h)</h3>
+                            <ul>
+                                <li>Exemplos guiados</li>
+                                <li>Mini-desafio</li>
+                                <li>Exercícios</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="callout">
+                        <span class="ico" data-icon="ic-folder"></span>
+                        <div class="text">No início, o padrão oficial da turma é Colab (Drive). VS Code entra para quem
+                            já estiver pronto.</div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>30% explicação • 70% prática</div>
+                    <div>Slide 2</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3 -->
+            <section class="slide" data-title="Por que Colab">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Google Colab — por que usar</div>
+                    </div>
+                    <div class="right">padrão da turma</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Por que começar no Colab?</h1>
+                    <p class="subtitle">Rápido para começar • fácil de guardar • todo mundo acompanha</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Vantagens</h3>
+                            <ul>
+                                <li>Roda no navegador (sem instalação)</li>
+                                <li>Salva no Drive (organização do semestre)</li>
+                                <li>Compartilhar com professor é simples</li>
+                                <li>Ambiente igual para todos</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Quando entra o VS Code?</h3>
+                            <ul>
+                                <li>Quem já tem notebook e ambiente pronto</li>
+                                <li>Quando entrarmos em “projeto com pastas”</li>
+                                <li>Quando for para GUI (Tkinter/Flet)</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Mas o “caderno oficial” do semestre começa no
+                                Colab.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Hoje: Colab + primeiros programas</div>
+                    <div>Slide 3</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4 -->
+            <section class="slide" data-title="Colab passo a passo 1">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Colab — criar e organizar</div>
+                    </div>
+                    <div class="right">passo a passo</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Colab: criar e organizar</h1>
+                    <p class="subtitle">Faça junto comigo (ao vivo) — não pule etapa</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-purple" data-icon="ic-folder"></span> Passo a passo</h3>
+                            <div class="step">
+                                <div class="n">1</div>
+                                <div class="t">Crie um notebook novo no Colab.</div>
+                            </div>
+                            <div class="step">
+                                <div class="n">2</div>
+                                <div class="t">Renomeie: <b>PD_Aula01_NomeSobrenome</b></div>
+                            </div>
+                            <div class="step">
+                                <div class="n">3</div>
+                                <div class="t">No Drive, crie: <b>ProgramacaoDesktop_2026</b></div>
+                            </div>
+                            <div class="step">
+                                <div class="n">4</div>
+                                <div class="t">Mova o notebook para essa pasta.</div>
+                            </div>
+                            <p class="note" style="margin-top:10px;">Padrão evita bagunça e facilita entregar
+                                atividades.</p>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-blue" data-icon="ic-folder"></span> Organização recomendada</h3>
+
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+Drive/
+  ProgramacaoDesktop_2026/
+    PD_Aula01_SeuNome.ipynb
+    PD_Aula02_SeuNome.ipynb
+    ...
+    ProjetoFinal/
+                </pre>
+                            </div>
+
+                            <p class="note" style="margin-top:10px;">Toda aula termina com o notebook salvo no lugar
+                                certo.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Atividade guiada: notebook + pasta</div>
+                    <div>Slide 4</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5 -->
+            <section class="slide" data-title="Colab passo a passo 2">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Colab — células e execução</div>
+                    </div>
+                    <div class="right">Shift+Enter</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Células no Colab</h1>
+                    <p class="subtitle">Como escrever, executar e ler a saída</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Dominar hoje</h3>
+                            <ul>
+                                <li>Executar célula: <b>Shift + Enter</b></li>
+                                <li>Criar célula acima/abaixo</li>
+                                <li>Texto (Markdown) vs Código</li>
+                                <li>Saída aparece logo abaixo</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">A partir de hoje: todo exemplo tem “código” e
+                                “saída”.</p>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Estrutura padrão do notebook</h3>
+
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+# Título (Markdown)
+# Objetivo (Markdown)
+
+# Exemplo 1 (Código)
+# Saída esperada (texto abaixo)
+
+# Exercícios (Markdown)
+# Respostas (Código)
+                </pre>
+                            </div>
+
+                            <p class="note" style="margin-top:10px;">Isso vira seu caderno digital do semestre.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Dominar: executar + organizar seções</div>
+                    <div>Slide 5</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6 -->
+            <section class="slide" data-title="Primeiro código print">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Python — Exemplo 1</div>
+                    </div>
+                    <div class="right">print()</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Exemplo 1: print()</h1>
+                    <p class="subtitle">O comando mais importante da primeira semana</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código (execute no Colab)</h3>
+
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+print("Olá, mundo!")
+print("Meu primeiro programa em Python.")
+                </pre>
+                            </div>
+
+                            <h3 style="margin-top:12px;"><span class="ico i-green" data-icon="ic-check"></span> Saída
+                                esperada</h3>
+
+                            <div class="codewrap out">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Olá, mundo!
+Meu primeiro programa em Python.
+                </pre>
+                            </div>
+                        </div>
+
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Faça ao vivo (comigo)</h3>
+                            <ul>
+                                <li>Troque a mensagem</li>
+                                <li>Adicione seu nome</li>
+                                <li>Execute de novo</li>
+                                <li>Confira se a saída mudou</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Se não mudou: você não executou a célula certa.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Regra: sempre mostrar saída</div>
+                    <div>Slide 6</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7 -->
+            <section class="slide" data-title="Erros comuns print">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Erros comuns</div>
+                    </div>
+                    <div class="right">como corrigir</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Erros comuns (e correção)</h1>
+                    <p class="subtitle">Aprender a ler erro faz você evoluir rápido</p>
+
+                    <div class="grid2">
+                        <div class="box warn">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Erro 1: aspas não fechadas</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+print("Olá)
+                </pre>
+                            </div>
+                            <p class="note" style="margin-top:10px;"><b>Correção:</b> toda string precisa fechar as
+                                aspas.</p>
+
+                            <h3 style="margin-top:14px;"><span class="ico i-amber" data-icon="ic-info"></span> Erro 2:
+                                parêntese não fechado</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+print("Oi"
+                </pre>
+                            </div>
+                            <p class="note" style="margin-top:10px;"><b>Correção:</b> fecha o parêntese.</p>
+                        </div>
+
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Como agir quando der erro</h3>
+                            <ul>
+                                <li>Leia a mensagem inteira</li>
+                                <li>Veja a <b>linha</b> que o erro aponta</li>
+                                <li>Procure: aspas, parênteses, vírgulas</li>
+                                <li>Corrija e execute de novo</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Hoje você aprende o processo, não “decora” erro.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Processo: ler → localizar → corrigir → executar</div>
+                    <div>Slide 7</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8 -->
+            <section class="slide" data-title="Print com formatação simples">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Python — Exemplo 2</div>
+                    </div>
+                    <div class="right">saída bonita</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Exemplo 2: saída formatada</h1>
+                    <p class="subtitle">Programas bons mostram informações de forma organizada</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+print("========================")
+print("   Cartão do Estudante")
+print("========================")
+print("Nome: Ailson")
+print("Curso: Desenvolvimento de Sistemas")
+                </pre>
+                            </div>
+
+                            <h3 style="margin-top:12px;"><span class="ico i-green" data-icon="ic-check"></span> Saída
+                                esperada</h3>
+                            <div class="codewrap out">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+========================
+   Cartão do Estudante
+========================
+Nome: Ailson
+Curso: Desenvolvimento de Sistemas
+                </pre>
+                            </div>
+                        </div>
+
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Faça ao vivo</h3>
+                            <ul>
+                                <li>Troque “Ailson” pelo seu nome</li>
+                                <li>Troque o curso/turma</li>
+                                <li>Adicione uma linha “Cidade:”</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Esse padrão volta em menus e relatórios.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Saída organizada = programa mais profissional</div>
+                    <div>Slide 8</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 9 -->
+            <section class="slide" data-title="Introdução a variáveis leve">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Prévia — variáveis</div>
+                    </div>
+                    <div class="right">sem aprofundar ainda</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Exemplo 3: usando variáveis</h1>
+                    <p class="subtitle">Hoje é só uma prévia — na Aula 02 a gente aprofunda</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+nome = "Maria"
+turma = "1º DS"
+print("Nome:", nome)
+print("Turma:", turma)
+                </pre>
+                            </div>
+
+                            <h3 style="margin-top:12px;"><span class="ico i-green" data-icon="ic-check"></span> Saída
+                                esperada</h3>
+                            <div class="codewrap out">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Nome: Maria
+Turma: 1º DS
+                </pre>
+                            </div>
+                        </div>
+
+                        <div class="box alt">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Entenda agora</h3>
+                            <ul>
+                                <li>Variável guarda um valor</li>
+                                <li>Você usa esse valor no print</li>
+                                <li>Mudou o valor → muda a saída</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Na próxima aula: tipos, input e conversão.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Prévia sem susto</div>
+                    <div>Slide 9</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10 -->
+            <section class="slide" data-title="Boas práticas Colab">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Boas práticas</div>
+                    </div>
+                    <div class="right">caderno digital</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Boas práticas no Colab</h1>
+                    <p class="subtitle">Se você organizar hoje, estuda melhor e entrega melhor</p>
+
+                    <div class="grid3">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Seções</h3>
+                            <ul>
+                                <li>Título (Markdown)</li>
+                                <li>Objetivo</li>
+                                <li>Exemplos</li>
+                                <li>Exercícios</li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3><span class="ico i-purple" data-icon="ic-folder"></span> Nome padrão</h3>
+                            <ul>
+                                <li>PD_Aula01_SeuNome</li>
+                                <li>PD_Aula02_SeuNome</li>
+                                <li>…</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Regra do professor</h3>
+                            <ul>
+                                <li>Código + saída</li>
+                                <li>Comentário curto</li>
+                                <li>Não misturar assuntos</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p class="note">A partir de hoje: o notebook é seu “caderno oficial” do semestre.</p>
+                </div>
+                <div class="footer">
+                    <div>Padrão da turma: Colab no Drive</div>
+                    <div>Slide 10</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 11 -->
+            <section class="slide" data-title="Demonstração ao vivo roteiro">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Demonstração ao vivo</div>
+                    </div>
+                    <div class="right">você copia e executa</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Agora é “mão na massa”</h1>
+                    <p class="subtitle">Roteiro do professor (ao vivo) — siga passo a passo</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Eu faço</h3>
+                            <div class="step">
+                                <div class="n">1</div>
+                                <div class="t">Crio as seções em Markdown</div>
+                            </div>
+                            <div class="step">
+                                <div class="n">2</div>
+                                <div class="t">Faço o Exemplo 1 (print)</div>
+                            </div>
+                            <div class="step">
+                                <div class="n">3</div>
+                                <div class="t">Faço o Exemplo 2 (formatação)</div>
+                            </div>
+                            <div class="step">
+                                <div class="n">4</div>
+                                <div class="t">Faço a prévia de variáveis</div>
+                            </div>
+                        </div>
+
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Você faz</h3>
+                            <ul>
+                                <li>Copia e executa (Shift+Enter)</li>
+                                <li>Modifica (nome, turma, etc.)</li>
+                                <li>Mostra a saída ao professor</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Quem terminar primeiro ajuda o colega (dupla).</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Didática: exemplo → execução → modificação</div>
+                    <div>Slide 11</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12 -->
+            <section class="slide" data-title="Mini-desafio cartão">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Mini-desafio</div>
+                    </div>
+                    <div class="right">15–25 min</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Mini-desafio (em sala)</h1>
+                    <p class="subtitle">Cartão de apresentação no terminal (com saída bonita)</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Requisitos</h3>
+                            <ul>
+                                <li>Seção: <b>Mini-desafio</b> no notebook</li>
+                                <li>Mostrar: nome, turma, curso, cidade</li>
+                                <li>Mostrar: 3 curiosidades</li>
+                                <li>Usar separadores (linhas)</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Entrega: mostrar executando e com saída organizada.
+                            </p>
+                        </div>
+
+                        <div class="box alt">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Modelo (adapte)</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button"><span class="ico" data-icon="ic-copy"></span>
+                                    Copiar</button>
+                                <pre class="code" data-normalize>
+print("========================")
+print(" Cartão do Estudante ")
+print("========================")
+print("Nome: ...")
+print("Turma: ...")
+print("Curso: ...")
+print("Cidade: ...")
+print("------------------------")
+print("- Curiosidade 1: ...")
+print("- Curiosidade 2: ...")
+print("- Curiosidade 3: ...")
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Meta: autonomia para montar saída</div>
+                    <div>Slide 12</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 13 -->
+            <section class="slide" data-title="Exercícios lista 1">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Exercícios — Lista 1</div>
+                    </div>
+                    <div class="right">iniciante</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Exercícios (para fazer em sala)</h1>
+                    <p class="subtitle">Crie a seção “Exercícios” no Colab e resolva</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Exercícios 1–3 (print)</h3>
+                            <ul>
+                                <li><b>1)</b> Imprima 3 linhas com uma mensagem motivacional.</li>
+                                <li><b>2)</b> Imprima um “cabeçalho” com 2 separadores.</li>
+                                <li><b>3)</b> Imprima um “comprovante” fictício (nome + item + valor).</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Regras: código + saída embaixo.</p>
+                        </div>
+
+                        <div class="box alt">
+                            <h3><span class="ico i-purple" data-icon="ic-info"></span> Exercícios 4–6 (formatação)</h3>
+                            <ul>
+                                <li><b>4)</b> Crie um menu fictício (3 opções) com linhas e alinhamento simples.</li>
+                                <li><b>5)</b> Faça um “banner” com o nome da turma.</li>
+                                <li><b>6)</b> Faça uma “tabela” simples de 3 linhas (produto e preço).</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Capricho na saída conta ponto.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Exercícios de base: preparar para lógica</div>
+                    <div>Slide 13</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 14 -->
+            <section class="slide" data-title="Correção guiada">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Correção guiada</div>
+                    </div>
+                    <div class="right">critérios simples</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Correção guiada (em sala)</h1>
+                    <p class="subtitle">Você mostra, eu avalio por critérios simples</p>
+
+                    <div class="grid3">
+                        <div class="box">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Critério 1</h3>
+                            <ul>
+                                <li>Executa sem erro</li>
+                                <li>Saída aparece</li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-folder"></span> Critério 2</h3>
+                            <ul>
+                                <li>Organização no Colab</li>
+                                <li>Seções claras</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-check"></span> Critério 3</h3>
+                            <ul>
+                                <li>Saída bem formatada</li>
+                                <li>Legibilidade</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p class="note">Hoje não é prova. É base. Mas organização e capricho já contam.</p>
+                </div>
+                <div class="footer">
+                    <div>Feedback rápido para evoluir</div>
+                    <div>Slide 14</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 15 -->
+            <section class="slide" data-title="Checklist final">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Checklist de saída</div>
+                    </div>
+                    <div class="right">antes de ir embora</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Checklist de saída</h1>
+                    <p class="subtitle">Antes de ir embora, confirme</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Você conseguiu?</h3>
+                            <ul>
+                                <li>Notebook criado e renomeado</li>
+                                <li>Salvo na pasta do Drive certa</li>
+                                <li>Exemplo 1 e 2 executaram</li>
+                                <li>Mini-desafio feito (cartão)</li>
+                            </ul>
+                        </div>
+
+                        <div class="box warn">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Se travou…</h3>
+                            <ul>
+                                <li>Leia o erro completo</li>
+                                <li>Veja a linha indicada</li>
+                                <li>Corrija aspas/parênteses</li>
+                                <li>Execute novamente</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Peça ajuda dizendo: “meu erro é este aqui”.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Meta: todo mundo rodando código</div>
+                    <div>Slide 15</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 16 -->
+            <section class="slide" data-title="Tarefa">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Tarefa (casa)</div>
+                    </div>
+                    <div class="right">para próxima aula</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Tarefa (casa)</h1>
+                    <p class="subtitle">Aprimorar o notebook e deixar pronto para Aula 02</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-check"></span> Entregar</h3>
+                            <ul>
+                                <li>Notebook renomeado corretamente</li>
+                                <li>Seções: Introdução / Exemplos / Exercícios / Mini-desafio</li>
+                                <li>Mini-desafio com saída bem formatada</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Sem pressa: capricho na organização.</p>
+                        </div>
+
+                        <div class="box alt">
+                            <h3><span class="ico i-purple" data-icon="ic-folder"></span> Como enviar (padrão)</h3>
+                            <ul>
+                                <li>Compartilhar link do Colab com o professor (se solicitado)</li>
+                                <li>Ou apresentar em sala abrindo o notebook</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Objetivo: um “caderno” completo do semestre.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Entrega leve (formativa)</div>
+                    <div>Slide 16</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 17 -->
+            <section class="slide" data-title="Próxima aula">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Próxima aula — Aula 02</div>
+                    </div>
+                    <div class="right">conteúdo</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Próxima aula: variáveis e input</h1>
+                    <p class="subtitle">Aula 02 — Fundamentos de verdade</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-info"></span> Vamos aprender</h3>
+                            <ul>
+                                <li>Variáveis e tipos (int, float, str, bool)</li>
+                                <li>Entrada e saída (input/print)</li>
+                                <li>Conversão de tipos</li>
+                                <li>Exercícios: calculadora e conversor</li>
+                            </ul>
+                        </div>
+
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-check"></span> Traga pronto</h3>
+                            <ul>
+                                <li>Notebook da Aula 01 organizado</li>
+                                <li>Conta Google logada</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">A Aula 02 começa codando.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Semana 1 fecha com base sólida</div>
+                    <div>Slide 17</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 18 -->
+            <section class="slide" data-title="PDF e modo lista">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Material completo</div>
+                    </div>
+                    <div class="right">PDF</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Como gerar PDF do material</h1>
+                    <p class="subtitle">Você pode salvar todos os slides em PDF quando quiser</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Para projetar</h3>
+                            <ul>
+                                <li>Aperte <b>F11</b> (tela cheia)</li>
+                                <li>Use setas para navegar</li>
+                                <li>Modo lista: botão “Modo lista”</li>
+                            </ul>
+                        </div>
+
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Para PDF (todos os slides)</h3>
+                            <ul>
+                                <li><b>Ctrl+P</b> (Imprimir)</li>
+                                <li>Layout: <b>Paisagem</b></li>
+                                <li>Destino: <b>Salvar em PDF</b></li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">A impressão força <b>todos</b> os slides (não só o
+                                ativo).</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Você controla: projetar ou exportar</div>
+                    <div>Slide 18</div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Copiado!</div>
+
+    <script>
+        // 1) Injetar ícones
+        (function () {
+            const templates = {};
+            document.querySelectorAll('template[id]').forEach(t => {
+                const el = t.content.firstElementChild;
+                if (el) templates[t.id] = el;
+            });
+            document.querySelectorAll('.ico[data-icon]').forEach(span => {
+                const id = span.getAttribute('data-icon');
+                const src = templates[id];
+                if (src) span.replaceWith(src.cloneNode(true));
+                else span.remove();
+            });
+        })();
+
+        // 2) Normalizar <pre data-normalize> para remover indentação do HTML
+        function normalizePre(pre) {
+            let text = pre.textContent.replace(/\r\n/g, '\n');
+
+            // remove linhas vazias no começo/fim
+            text = text.replace(/^\n+/, '').replace(/\n+$/, '');
+
+            const lines = text.split('\n');
+
+            // calcula indentação mínima (ignorando linhas vazias)
+            let minIndent = Infinity;
+            for (const line of lines) {
+                if (line.trim() === '') continue;
+                const m = line.match(/^(\s+)/);
+                if (m) minIndent = Math.min(minIndent, m[1].length);
+                else { minIndent = 0; break; }
+            }
+            if (minIndent !== Infinity && minIndent > 0) {
+                text = lines.map(l => l.startsWith(' '.repeat(minIndent)) ? l.slice(minIndent) : l).join('\n');
+            }
+
+            pre.textContent = text;
+        }
+
+        document.querySelectorAll('pre[data-normalize]').forEach(normalizePre);
+
+        // 3) Copy button (clipboard) + toast
+        const toast = document.getElementById('toast');
+        let toastTimer = null;
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 900);
+        }
+
+        async function copyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Copiado!');
+            } catch (e) {
+                // fallback
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Copiado!');
+                } catch (err) {
+                    showToast('Não foi possível copiar');
+                }
+                document.body.removeChild(ta);
+            }
+        }
+
+        document.querySelectorAll('.copybtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const wrap = btn.closest('.codewrap');
+                const pre = wrap ? wrap.querySelector('pre') : null;
+                if (pre) copyText(pre.textContent);
+            });
+        });
+
+        // 4) Navegação de slides + impressão
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const status = document.getElementById('status');
+        let idx = 0;
+        let listMode = false;
+
+        function fitSlide(slide) {
+            const topbarH = 52;
+            const availW = window.innerWidth - 28;
+            const availH = window.innerHeight - topbarH - 28;
+            const scale = Math.min(availW / 1280, availH / 720, 1);
+            slide.style.transform = `scale(${scale})`;
+        }
+
+        function updateStatus() {
+            status.textContent = `Slide ${idx + 1}/${slides.length}`;
+        }
+
+        function showOne() {
+            slides.forEach((s, i) => s.style.display = (i === idx ? 'block' : 'none'));
+            fitSlide(slides[idx]);
+            updateStatus();
+        }
+
+        function showAll() {
+            slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; });
+            status.textContent = `Lista (${slides.length} slides)`;
+        }
+
+        function next() { if (listMode) return; idx = Math.min(idx + 1, slides.length - 1); showOne(); }
+        function prev() { if (listMode) return; idx = Math.max(idx - 1, 0); showOne(); }
+
+        function toggleList() {
+            listMode = !listMode;
+            document.body.classList.toggle('list-mode', listMode);
+            if (listMode) showAll(); else showOne();
+        }
+        window.toggleList = toggleList;
+        window.next = next;
+        window.prev = prev;
+
+        window.addEventListener('beforeprint', () => {
+            slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; });
+        });
+        window.addEventListener('afterprint', () => {
+            if (listMode) showAll(); else showOne();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') next();
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+            if (e.key.toLowerCase() === 'l') toggleList();
+            if (e.key.toLowerCase() === 'c') {
+                // atalho: copiar o primeiro bloco de código visível no slide atual
+                if (listMode) return;
+                const visible = slides[idx];
+                const pre = visible ? visible.querySelector('.codewrap pre') : null;
+                if (pre) copyText(pre.textContent);
+            }
+        });
+
+        window.addEventListener('resize', () => { if (!listMode && slides[idx]) fitSlide(slides[idx]); });
+
+        showOne();
+    </script>
+</body>
+
+</html>

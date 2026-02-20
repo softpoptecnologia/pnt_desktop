@@ -1,0 +1,1555 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aula 02 — Programação Desktop (Python) — ETEAVS</title>
+
+    <style>
+        :root {
+            --slide-w: 1280px;
+            --slide-h: 720px;
+
+            --bg: #ffffff;
+            --ink: #0f172a;
+            --muted: #475569;
+            --line: #e2e8f0;
+            --soft: #f8fafc;
+            --soft2: #f1f5f9;
+
+            --a1: #2563eb;
+            --a2: #0ea5e9;
+            --a3: #10b981;
+            --a4: #f59e0b;
+            --a5: #8b5cf6;
+
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+            --radius: 18px;
+            --radius2: 14px;
+            --pad: 46px;
+
+            --shadow: 0 18px 55px rgba(0, 0, 0, .30);
+            --shadow2: 0 10px 26px rgba(2, 6, 23, .10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1220;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 10px 12px;
+            background: rgba(11, 18, 32, .78);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .topbar .left {
+            font-weight: 850;
+            font-size: 13px;
+            letter-spacing: .2px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .10);
+            border: 1px solid rgba(255, 255, 255, .14);
+            font-weight: 850;
+            font-size: 12px;
+        }
+
+        .topbar .right {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid rgba(255, 255, 255, .16);
+            background: rgba(255, 255, 255, .06);
+            color: #e5e7eb;
+            padding: 8px 10px;
+            border-radius: 12px;
+            font-weight: 850;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, .10);
+        }
+
+        .btn.primary {
+            background: rgba(255, 255, 255, .16);
+            color: #0b1220;
+            border-color: rgba(255, 255, 255, .22);
+        }
+
+        .stage {
+            height: calc(100vh - 52px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .deck {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide {
+            width: var(--slide-w);
+            height: var(--slide-h);
+            background: var(--bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            transform-origin: center center;
+            border: 1px solid rgba(2, 6, 23, .08);
+        }
+
+        .slide-top {
+            height: 64px;
+            background:
+                linear-gradient(90deg, rgba(37, 99, 235, .10), rgba(14, 165, 233, .06) 35%, rgba(255, 255, 255, 0) 75%),
+                linear-gradient(0deg, rgba(2, 6, 23, .04), rgba(2, 6, 23, .00));
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--pad);
+            gap: 14px;
+        }
+
+        .slide-top .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .mark {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--a1), var(--a2));
+            box-shadow: 0 0 0 5px rgba(37, 99, 235, .12);
+            flex: 0 0 auto;
+        }
+
+        .school {
+            font-weight: 950;
+            font-size: 14px;
+            color: var(--ink);
+            letter-spacing: .2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 760px;
+        }
+
+        .slide-top .right {
+            font-weight: 900;
+            font-size: 13px;
+            color: var(--muted);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .content {
+            padding: 18px var(--pad) 76px;
+            height: calc(var(--slide-h) - 64px);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 52px;
+            line-height: 1.06;
+            letter-spacing: -0.35px;
+            color: var(--ink);
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 24px;
+            color: var(--muted);
+            line-height: 1.25;
+            font-weight: 800;
+        }
+
+        .chiprow {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--soft);
+            font-weight: 900;
+            color: var(--ink);
+            font-size: 14px;
+            box-shadow: 0 6px 14px rgba(2, 6, 23, .06);
+        }
+
+        .chip svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .c-blue svg {
+            color: var(--a1);
+        }
+
+        .c-cyan svg {
+            color: var(--a2);
+        }
+
+        .c-green svg {
+            color: var(--a3);
+        }
+
+        .c-amber svg {
+            color: var(--a4);
+        }
+
+        .c-purple svg {
+            color: var(--a5);
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1.12fr .88fr;
+            gap: 16px;
+            align-items: start;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .grid3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+            align-items: start;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .box {
+            position: relative;
+            border: 1px solid var(--line);
+            background: var(--soft);
+            border-radius: var(--radius);
+            padding: 16px 16px 16px 18px;
+            box-shadow: var(--shadow2);
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .box::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: linear-gradient(180deg, rgba(37, 99, 235, .90), rgba(14, 165, 233, .65));
+            opacity: .55;
+        }
+
+        .box.alt {
+            background: var(--soft2);
+        }
+
+        .box.alt::before {
+            background: linear-gradient(180deg, rgba(16, 185, 129, .85), rgba(245, 158, 11, .65));
+            opacity: .45;
+        }
+
+        .box.warn::before {
+            background: linear-gradient(180deg, rgba(245, 158, 11, .95), rgba(239, 68, 68, .60));
+            opacity: .45;
+        }
+
+        .box h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: .55px;
+            color: var(--muted);
+            font-weight: 950;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .box h3 svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .i-blue {
+            color: var(--a1);
+        }
+
+        .i-cyan {
+            color: var(--a2);
+        }
+
+        .i-green {
+            color: var(--a3);
+        }
+
+        .i-amber {
+            color: var(--a4);
+        }
+
+        .i-purple {
+            color: var(--a5);
+        }
+
+        .box p,
+        .box li {
+            margin: 0;
+            font-size: 22px;
+            line-height: 1.45;
+            color: var(--ink);
+            font-weight: 760;
+        }
+
+        .box ul {
+            margin: 10px 0 0 22px;
+        }
+
+        .box li {
+            margin: 8px 0;
+        }
+
+        .note {
+            font-size: 18px;
+            color: var(--muted);
+            font-weight: 800;
+            line-height: 1.35;
+        }
+
+        .codewrap {
+            position: relative;
+            border-radius: var(--radius2);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: #fff;
+        }
+
+        .copybtn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 5;
+            border: 1px solid var(--line);
+            background: rgba(248, 250, 252, .95);
+            color: var(--ink);
+            padding: 7px 10px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 18px rgba(2, 6, 23, .08);
+        }
+
+        .copybtn svg {
+            width: 16px;
+            height: 16px;
+            color: var(--a1);
+        }
+
+        pre.code,
+        pre.out {
+            margin: 0;
+            padding: 12px 12px 12px 12px;
+            font-family: var(--mono);
+            font-size: 18px;
+            line-height: 1.5;
+            color: #0f172a;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            overflow-x: hidden;
+            overflow-y: auto;
+            tab-size: 2;
+            padding-top: 44px;
+        }
+
+        .step {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin: 8px 0;
+        }
+
+        .n {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            border: 1px solid var(--line);
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 950;
+            color: var(--ink);
+            flex: 0 0 auto;
+            box-shadow: 0 4px 12px rgba(2, 6, 23, .06);
+        }
+
+        .t {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1.35;
+        }
+
+        .callout {
+            border: 1px solid var(--line);
+            background: #ffffff;
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            box-shadow: 0 10px 22px rgba(2, 6, 23, .08);
+        }
+
+        .callout svg {
+            width: 22px;
+            height: 22px;
+            flex: 0 0 auto;
+            color: var(--a1);
+        }
+
+        .callout .text {
+            font-size: 19px;
+            color: var(--muted);
+            font-weight: 850;
+            line-height: 1.35;
+        }
+
+        .footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 12px var(--pad);
+            border-top: 1px solid var(--line);
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, .92);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-weight: 900;
+            font-size: 13px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, .25);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .15s ease, transform .15s ease;
+            z-index: 9999;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+
+        .list-mode .stage {
+            height: auto;
+            align-items: flex-start;
+            padding: 18px 14px 40px;
+        }
+
+        .list-mode .deck {
+            display: grid;
+            gap: 20px;
+            justify-items: center;
+            width: 100%;
+        }
+
+        @media print {
+            .topbar {
+                display: none !important;
+            }
+
+            .toast {
+                display: none !important;
+            }
+
+            body {
+                background: #fff !important;
+            }
+
+            .stage {
+                height: auto !important;
+                padding: 0 !important;
+            }
+
+            .deck {
+                display: block !important;
+            }
+
+            .slide {
+                display: block !important;
+                transform: none !important;
+                width: 29.7cm !important;
+                height: 21.0cm !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            .copybtn {
+                display: none !important;
+            }
+
+            pre.code,
+            pre.out {
+                overflow: visible !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="left">
+            <span class="pill" id="status">Slide 1/6</span>
+            <span>ETEAVS • Programação Desktop (Python) • Aula 02</span>
+        </div>
+        <div class="right">
+            <button class="btn" onclick="prev()">◀</button>
+            <button class="btn" onclick="next()">▶</button>
+            <button class="btn" onclick="toggleList()">Modo lista</button>
+            <button class="btn primary" onclick="window.print()">Salvar em PDF</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="deck" id="deck">
+
+            <!-- ICONS -->
+            <template id="ic-info">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" stroke="currentColor"
+                        stroke-width="2" />
+                    <path d="M12 10v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <path d="M12 7h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-code">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M8 9 5 12l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M16 9 19 12l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M14 7 10 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-check">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </template>
+            <template id="ic-folder">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
+                        stroke="currentColor" stroke-width="2" />
+                </svg>
+            </template>
+            <template id="ic-bolt">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M13 2 3 14h7l-1 8 12-14h-7l-1-6Z" stroke="currentColor" stroke-width="2"
+                        stroke-linejoin="round" />
+                </svg>
+            </template>
+            <template id="ic-plus">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-copy">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M9 9h10v10H9V9Z" stroke="currentColor" stroke-width="2" />
+                    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+
+            <!-- SLIDE 1 -->
+            <section class="slide" data-title="Capa">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Escola Técnica Estadual Ariano Vilar Suassuna (ETEAVS)</div>
+                    </div>
+                    <div class="right">Aula 02 • Semana 2 • 19h–22h</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Programação Desktop (Python)</h1>
+                    <p class="subtitle">Aula 02 — Variáveis, Entrada/Saída e Conversão</p>
+
+                    <div class="chiprow">
+                        <span class="chip c-blue"><span class="ico" data-icon="ic-plus"></span> Conceitos base</span>
+                        <span class="chip c-green"><span class="ico" data-icon="ic-check"></span> Exercícios guiados</span>
+                        <span class="chip c-amber"><span class="ico" data-icon="ic-bolt"></span> Prática final</span>
+                    </div>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Objetivos de hoje</h3>
+                            <ul>
+                                <li>Usar <b>variáveis</b> para guardar dados.</li>
+                                <li>Coletar dados com <b>input</b> e mostrar com <b>print</b>.</li>
+                                <li>Converter tipos: <b>int</b>, <b>float</b> e <b>str</b>.</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Produto da aula</h3>
+                            <ul>
+                                <li>Calculadora simples funcionando</li>
+                                <li>Conversor de unidades em terminal</li>
+                                <li>Notebook organizado (código + saída)</li>
+                            </ul>
+                            <div class="callout" style="margin-top:12px;">
+                                <span class="ico" data-icon="ic-info"></span>
+                                <div class="text">Hoje começa a lógica de verdade: ler, calcular e mostrar.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Professor: Ailson Gomes de Oliveira</div>
+                    <div>Slide 1</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2 -->
+            <section class="slide" data-title="Roteiro">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Aula 02 — Roteiro</div>
+                    </div>
+                    <div class="right">4h • conceito → demo → prática</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Roteiro da noite</h1>
+                    <p class="subtitle">Você vê → eu faço → você pratica → exercício evolutivo</p>
+
+                    <div class="grid3">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Bloco 1 (≈50min)</h3>
+                            <ul>
+                                <li>Variáveis e tipos</li>
+                                <li>Entrada e saída</li>
+                                <li>Conversões</li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Bloco 2 (≈50min)</h3>
+                            <ul>
+                                <li>Calculadora simples</li>
+                                <li>Conversor de unidades</li>
+                                <li>Erros comuns de tipo</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Blocos 3–4 (≈2h)</h3>
+                            <ul>
+                                <li>Prática orientada</li>
+                                <li>Exercícios com input</li>
+                                <li>Mini-sistema com cálculos</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="callout">
+                        <span class="ico" data-icon="ic-folder"></span>
+                        <div class="text">Regra da aula: todo exemplo deve ter entrada, cálculo e saída visível.</div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>30% explicação • 70% prática</div>
+                    <div>Slide 2</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3 -->
+            <section class="slide" data-title="Teoria 1">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Variáveis</div>
+                    </div>
+                    <div class="right">conceito</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">O que é uma variável?</h1>
+                    <p class="subtitle">Um nome que guarda um valor para usar depois</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Ideia principal</h3>
+                            <ul>
+                                <li>Você dá um nome para um valor.</li>
+                                <li>Esse valor pode mudar durante o programa.</li>
+                                <li>O nome precisa ser claro e sem espaço.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Pense em uma etiqueta: nome → valor.</p>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Boas práticas</h3>
+                            <ul>
+                                <li>Use nomes claros: <b>idade</b>, <b>preco</b>.</li>
+                                <li>Evite: <b>x</b>, <b>coisa</b>, <b>teste1</b>.</li>
+                                <li>Sem acentos ou espaços nos nomes.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Nome claro = leitura fácil do código.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Base: variável guarda informação</div>
+                    <div>Slide 3</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4 -->
+            <section class="slide" data-title="Teoria 1B">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Nomes de variáveis</div>
+                    </div>
+                    <div class="right">válidos x inválidos</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Nomes válidos e inválidos</h1>
+                    <p class="subtitle">Nome errado pode gerar erro de sintaxe</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Válidos</h3>
+                            <ul>
+                                <li><b>nome</b>, <b>idade</b>, <b>preco_produto</b></li>
+                                <li><b>nota1</b>, <b>total_geral</b></li>
+                                <li><b>aluno2026</b></li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Começam com letra e podem ter números/underline.</p>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Inválidos</h3>
+                            <ul>
+                                <li><b>2nota</b> (não pode começar com número)</li>
+                                <li><b>nome completo</b> (espaço)</li>
+                                <li><b>preço</b> (acentos)</li>
+                                <li><b>nome-sobrenome</b> (hífen)</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Inválidos geram erro de sintaxe.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Regra: letras, números e underline</div>
+                    <div>Slide 4</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5 -->
+            <section class="slide" data-title="Teoria 1C">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Palavras reservadas</div>
+                    </div>
+                    <div class="right">proibido usar</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Palavras reservadas</h1>
+                    <p class="subtitle">São palavras da linguagem e não podem virar variável</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Exemplos</h3>
+                            <ul>
+                                <li><b>if</b>, <b>else</b>, <b>for</b>, <b>while</b></li>
+                                <li><b>class</b>, <b>def</b>, <b>return</b></li>
+                                <li><b>True</b>, <b>False</b>, <b>None</b></li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Como evitar erro</h3>
+                            <ul>
+                                <li>Use nomes diferentes: <b>nota_final</b>, <b>turma_aluno</b></li>
+                                <li>Se tiver dúvida, mude o nome.</li>
+                                <li>Evite palavras em inglês reservadas.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Se usar uma palavra reservada, o código não roda.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Não use palavras reservadas</div>
+                    <div>Slide 5</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6 -->
+            <section class="slide" data-title="Teoria 2">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Tipos de dados</div>
+                    </div>
+                    <div class="right">int/float/str/bool</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Tipos de dados básicos</h1>
+                    <p class="subtitle">Cada tipo serve para um tipo de informação</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Principais tipos</h3>
+                            <ul>
+                                <li><b>int</b>: números inteiros (10, 0, -3)</li>
+                                <li><b>float</b>: números com casas (2.5, 7.0)</li>
+                                <li><b>str</b>: texto ("João", "Turma A")</li>
+                                <li><b>bool</b>: verdadeiro/falso (True/False)</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Por que isso importa?</h3>
+                            <ul>
+                                <li>Texto não soma com número.</li>
+                                <li>Divisão pode gerar <b>float</b>.</li>
+                                <li>Tipo errado = erro ou resultado errado.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Entender o tipo evita bugs simples.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Tipos definem o que você pode fazer</div>
+                    <div>Slide 6</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5 -->
+            <section class="slide" data-title="Teoria 3">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Entrada e saída</div>
+                    </div>
+                    <div class="right">input/print</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Entrada e saída</h1>
+                    <p class="subtitle">Como o programa conversa com o usuário</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Entrada (input)</h3>
+                            <ul>
+                                <li><b>input()</b> sempre retorna texto.</li>
+                                <li>Guarde o valor em uma variável.</li>
+                                <li>Converta quando precisar de número.</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Saída (print)</h3>
+                            <ul>
+                                <li>Use <b>print()</b> para mostrar resultados.</li>
+                                <li>Saída organizada deixa o programa claro.</li>
+                                <li>Mostre sempre o que o usuário precisa ver.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Regra: entrada → cálculo → saída visível.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Comunicação clara com o usuário</div>
+                    <div>Slide 7</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8 -->
+            <section class="slide" data-title="Diagrama">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Diagrama do algoritmo</div>
+                    </div>
+                    <div class="right">fluxo básico</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Fluxo de um algoritmo simples</h1>
+                    <p class="subtitle">Entrada → conversão → cálculo → saída</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Como ler o diagrama</h3>
+                            <ul>
+                                <li>Começa lendo dados do usuário.</li>
+                                <li>Converte o texto para número.</li>
+                                <li>Faz o cálculo.</li>
+                                <li>Mostra o resultado.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Esse fluxo aparece em quase todos os exercícios.</p>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Fluxograma</h3>
+                            <svg class="diagram" viewBox="0 0 600 680" xmlns="http://www.w3.org/2000/svg" role="img"
+                                aria-label="Fluxograma de algoritmo">
+                                <!-- Início -->
+                                <rect x="200" y="18" width="200" height="54" rx="27" fill="#ffffff"
+                                    stroke="#e2e8f0" stroke-width="3" />
+                                <text x="300" y="52" text-anchor="middle" font-size="22" font-family="system-ui"
+                                    fill="#0f172a">Início</text>
+
+                                <!-- Entrada -->
+                                <rect x="200" y="94" width="200" height="54" rx="12" fill="#ffffff"
+                                    stroke="#e2e8f0" stroke-width="3" />
+                                <text x="300" y="128" text-anchor="middle" font-size="22" font-family="system-ui"
+                                    fill="#0f172a">Entrada</text>
+
+                                <!-- Conversão -->
+                                <rect x="200" y="170" width="200" height="54" rx="12" fill="#ffffff"
+                                    stroke="#e2e8f0" stroke-width="3" />
+                                <text x="300" y="204" text-anchor="middle" font-size="22" font-family="system-ui"
+                                    fill="#0f172a">Conversão</text>
+
+                                <!-- Decisão -->
+                                <polygon points="300,250 365,290 300,330 235,290" fill="#ffffff"
+                                    stroke="#e2e8f0" stroke-width="3" />
+                                <text x="300" y="297" text-anchor="middle" font-size="19" font-family="system-ui"
+                                    fill="#0f172a">Válido?</text>
+
+                                <!-- Cálculo -->
+                                <rect x="200" y="350" width="200" height="54" rx="12" fill="#ffffff"
+                                    stroke="#e2e8f0" stroke-width="3" />
+                                <text x="300" y="384" text-anchor="middle" font-size="22" font-family="system-ui"
+                                    fill="#0f172a">Cálculo</text>
+
+                                <!-- Saída -->
+                                <rect x="200" y="426" width="200" height="54" rx="12" fill="#ffffff"
+                                    stroke="#e2e8f0" stroke-width="3" />
+                                <text x="300" y="460" text-anchor="middle" font-size="22" font-family="system-ui"
+                                    fill="#0f172a">Saída</text>
+
+                                <!-- Fim -->
+                                <rect x="200" y="502" width="200" height="54" rx="27" fill="#ffffff"
+                                    stroke="#e2e8f0" stroke-width="3" />
+                                <text x="300" y="536" text-anchor="middle" font-size="22" font-family="system-ui"
+                                    fill="#0f172a">Fim</text>
+
+                                <!-- Setas -->
+                                <path d="M300 72 L300 94" stroke="#0f172a" stroke-width="4" />
+                                <path d="M300 148 L300 170" stroke="#0f172a" stroke-width="4" />
+                                <path d="M300 224 L300 250" stroke="#0f172a" stroke-width="4" />
+                                <path d="M300 330 L300 350" stroke="#0f172a" stroke-width="4" />
+                                <path d="M300 404 L300 426" stroke="#0f172a" stroke-width="4" />
+                                <path d="M300 480 L300 502" stroke="#0f172a" stroke-width="4" />
+
+                                <!-- Retorno para entrada (inválido) -->
+                                <path d="M235 290 L90 290 L90 121 L200 121" stroke="#ef4444" stroke-width="3"
+                                    fill="none" />
+                                <text x="96" y="106" text-anchor="start" font-size="14" font-family="system-ui"
+                                    fill="#ef4444">Não → pedir novamente</text>
+                                <text x="314" y="342" text-anchor="start" font-size="14" font-family="system-ui"
+                                    fill="#0f172a">Sim</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Fluxo padrão do semestre</div>
+                    <div>Slide 8</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 9 -->
+            <section class="slide" data-title="Código 1">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Exemplo 1 — Variáveis</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Exemplo: variáveis na prática</h1>
+                    <p class="subtitle">Guardar e mostrar informações</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+nome = "Ana"
+idade = 17
+altura = 1.62
+print("Nome:", nome)
+print("Idade:", idade)
+print("Altura:", altura)
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Nome: Ana
+Idade: 17
+Altura: 1.62
+                </pre>
+                            </div>
+                            <p class="note" style="margin-top:10px;">Note que o texto aparece exatamente como no print.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Exemplo simples e direto</div>
+                    <div>Slide 9</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10 -->
+            <section class="slide" data-title="Teoria 4">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Conversão</div>
+                    </div>
+                    <div class="right">int/float</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Conversão de tipos</h1>
+                    <p class="subtitle">Transformar texto em número</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Por que converter?</h3>
+                            <ul>
+                                <li><b>input()</b> devolve texto.</li>
+                                <li>Para calcular, você precisa de número.</li>
+                                <li>Use <b>int()</b> ou <b>float()</b>.</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Exemplo de erro</h3>
+                            <ul>
+                                <li>"2" + "3" vira "23" (texto).</li>
+                                <li>Com conversão: 2 + 3 = 5.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Converter evita resultados errados.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Converta antes de calcular</div>
+                    <div>Slide 10</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 11 -->
+            <section class="slide" data-title="Código 2">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Exemplo 2 — Calculadora</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Calculadora simples</h1>
+                    <p class="subtitle">Entrada → conversão → cálculo → saída</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+print("=== CALCULADORA ===")
+n1 = float(input("Digite o 1º número: "))
+n2 = float(input("Digite o 2º número: "))
+print("Soma:", n1 + n2)
+print("Subtração:", n1 - n2)
+print("Multiplicação:", n1 * n2)
+print("Divisão:", n1 / n2)
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada (exemplo)</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+=== CALCULADORA ===
+Digite o 1º número: 10
+Digite o 2º número: 4
+Soma: 14.0
+Subtração: 6.0
+Multiplicação: 40.0
+Divisão: 2.5
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Exemplo completo</div>
+                    <div>Slide 11</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12 -->
+            <section class="slide" data-title="Código 3">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Exemplo 3 — Conversor</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Conversor metros → cm</h1>
+                    <p class="subtitle">Fórmula simples com saída clara</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+metros = float(input("Metros: "))
+cm = metros * 100
+print(metros, "m =", cm, "cm")
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada (exemplo)</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Metros: 1.75
+1.75 m = 175.0 cm
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Conversão direta</div>
+                    <div>Slide 12</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 13 -->
+            <section class="slide" data-title="Demonstração guiada">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Demonstração guiada</div>
+                    </div>
+                    <div class="right">ao vivo</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Calculadora + conversor</h1>
+                    <p class="subtitle">Você acompanha e replica no seu notebook</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Passo a passo (professor)</h3>
+                            <div class="step">
+                                <div class="n">1</div>
+                                <div class="t">Ler dois números com <b>input</b></div>
+                            </div>
+                            <div class="step">
+                                <div class="n">2</div>
+                                <div class="t">Converter para <b>float</b></div>
+                            </div>
+                            <div class="step">
+                                <div class="n">3</div>
+                                <div class="t">Fazer as 4 operações</div>
+                            </div>
+                            <div class="step">
+                                <div class="n">4</div>
+                                <div class="t">Mostrar resultados organizados</div>
+                            </div>
+                            <p class="note" style="margin-top:10px;">Use <b>float</b> para aceitar números com vírgula
+                                (ex.: 2.5).</p>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Você faz</h3>
+                            <ul>
+                                <li>Calculadora com soma/subtração</li>
+                                <li>Conversor de metros → cm</li>
+                                <li>Conversor de reais → dólares</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Capricho na saída conta ponto.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Demonstração + réplica</div>
+                    <div>Slide 13</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 14 -->
+            <section class="slide" data-title="Prática">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Prática orientada</div>
+                    </div>
+                    <div class="right">exercícios</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Prática orientada</h1>
+                    <p class="subtitle">Exercícios com variáveis, input e conversão</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Exercícios guiados</h3>
+                            <ul>
+                                <li>Idade em anos → idade em meses</li>
+                                <li>Preço + desconto (%)</li>
+                                <li>Área de retângulo (base × altura)</li>
+                                <li>Temperatura: °C → °F</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Use nomes claros: <b>preco</b>, <b>desconto</b>,
+                                <b>temperatura</b>.</p>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Exercício evolutivo</h3>
+                            <ul>
+                                <li>Criar um “resumo do aluno”</li>
+                                <li>Ler nome, turma e 2 notas</li>
+                                <li>Calcular média</li>
+                                <li>Mostrar resultado formatado</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Esse exercício volta na aula de condicionais.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Meta: ler dados e calcular</div>
+                    <div>Slide 14</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 15 -->
+            <section class="slide" data-title="Código 4">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Modelo — Resumo do aluno</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Modelo: resumo do aluno</h1>
+                    <p class="subtitle">Entrada + cálculo + saída organizada</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+nome = input("Nome: ")
+turma = input("Turma: ")
+n1 = float(input("Nota 1: "))
+n2 = float(input("Nota 2: "))
+media = (n1 + n2) / 2
+print("=== RESUMO ===")
+print("Aluno:", nome)
+print("Turma:", turma)
+print("Média:", media)
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada (exemplo)</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Nome: Joana
+Turma: 1º DS
+Nota 1: 8
+Nota 2: 6.5
+=== RESUMO ===
+Aluno: Joana
+Turma: 1º DS
+Média: 7.25
+                </pre>
+                            </div>
+                            <p class="note" style="margin-top:10px;">A média vai ser usada nas condicionais.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Modelo completo</div>
+                    <div>Slide 15</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 16 -->
+            <section class="slide" data-title="Checklist e próxima aula">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Fechamento</div>
+                    </div>
+                    <div class="right">checklist</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Checklist de saída</h1>
+                    <p class="subtitle">Antes de ir embora, confirme</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Você conseguiu?</h3>
+                            <ul>
+                                <li>Usar <b>input</b> e <b>print</b> corretamente</li>
+                                <li>Converter <b>str → int/float</b></li>
+                                <li>Resolver a calculadora e o conversor</li>
+                                <li>Salvar o notebook organizado</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Próxima aula (Aula 03)</h3>
+                            <ul>
+                                <li>Operadores aritméticos e lógicos</li>
+                                <li>Comparações e <b>if</b></li>
+                                <li>Sistema de aprovação</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Traga o notebook salvo. Vamos continuar nele.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Base concluída: variáveis e entrada/saída</div>
+                    <div>Slide 16</div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Copiado!</div>
+
+    <script>
+        (function () {
+            const templates = {};
+            document.querySelectorAll('template[id]').forEach(t => {
+                const el = t.content.firstElementChild;
+                if (el) templates[t.id] = el;
+            });
+            document.querySelectorAll('.ico[data-icon]').forEach(span => {
+                const id = span.getAttribute('data-icon');
+                const src = templates[id];
+                if (src) span.replaceWith(src.cloneNode(true));
+                else span.remove();
+            });
+        })();
+
+        function normalizePre(pre) {
+            let text = pre.textContent.replace(/\r\n/g, '\n');
+            text = text.replace(/^\n+/, '').replace(/\n+$/, '');
+            const lines = text.split('\n');
+            let minIndent = Infinity;
+            for (const line of lines) {
+                if (line.trim() === '') continue;
+                const m = line.match(/^(\s+)/);
+                if (m) minIndent = Math.min(minIndent, m[1].length);
+                else { minIndent = 0; break; }
+            }
+            if (minIndent !== Infinity && minIndent > 0) {
+                text = lines.map(l => l.startsWith(' '.repeat(minIndent)) ? l.slice(minIndent) : l).join('\n');
+            }
+            pre.textContent = text;
+        }
+
+        document.querySelectorAll('pre[data-normalize]').forEach(normalizePre);
+
+        const toast = document.getElementById('toast');
+        let toastTimer = null;
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 900);
+        }
+
+        async function copyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Copiado!');
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Copiado!');
+                } catch (err) {
+                    showToast('Não foi possível copiar');
+                }
+                document.body.removeChild(ta);
+            }
+        }
+
+        document.querySelectorAll('.copybtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const wrap = btn.closest('.codewrap');
+                const pre = wrap ? wrap.querySelector('pre') : null;
+                if (pre) copyText(pre.textContent);
+            });
+        });
+
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const status = document.getElementById('status');
+        let idx = 0;
+        let listMode = false;
+
+        function fitSlide(slide) {
+            const topbarH = 52;
+            const availW = window.innerWidth - 28;
+            const availH = window.innerHeight - topbarH - 28;
+            const scale = Math.min(availW / 1280, availH / 720, 1);
+            slide.style.transform = `scale(${scale})`;
+        }
+
+        function updateStatus() {
+            status.textContent = `Slide ${idx + 1}/${slides.length}`;
+        }
+
+        function showOne() {
+            slides.forEach((s, i) => s.style.display = (i === idx ? 'block' : 'none'));
+            fitSlide(slides[idx]);
+            updateStatus();
+        }
+
+        function showAll() {
+            slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; });
+            status.textContent = `Lista (${slides.length} slides)`;
+        }
+
+        function next() { if (listMode) return; idx = Math.min(idx + 1, slides.length - 1); showOne(); }
+        function prev() { if (listMode) return; idx = Math.max(idx - 1, 0); showOne(); }
+
+        function toggleList() {
+            listMode = !listMode;
+            document.body.classList.toggle('list-mode', listMode);
+            if (listMode) showAll(); else showOne();
+        }
+        window.toggleList = toggleList;
+        window.next = next;
+        window.prev = prev;
+
+        window.addEventListener('beforeprint', () => {
+            slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; });
+        });
+        window.addEventListener('afterprint', () => {
+            if (listMode) showAll(); else showOne();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') next();
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+            if (e.key.toLowerCase() === 'l') toggleList();
+            if (e.key.toLowerCase() === 'c') {
+                if (listMode) return;
+                const visible = slides[idx];
+                const pre = visible ? visible.querySelector('.codewrap pre') : null;
+                if (pre) copyText(pre.textContent);
+            }
+        });
+
+        window.addEventListener('resize', () => { if (!listMode && slides[idx]) fitSlide(slides[idx]); });
+
+        showOne();
+    </script>
+</body>
+
+</html>

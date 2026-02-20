@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aula 09 — Programação Desktop (Python) — ETEAVS</title>
+    <style>
+        :root {
+            --slide-w: 1280px;
+            --slide-h: 720px;
+            --bg: #ffffff;
+            --ink: #0f172a;
+            --muted: #475569;
+            --line: #e2e8f0;
+            --soft: #f8fafc;
+            --soft2: #f1f5f9;
+            --a1: #2563eb;
+            --a2: #0ea5e9;
+            --a3: #10b981;
+            --a4: #f59e0b;
+            --radius: 18px;
+            --pad: 46px;
+            --shadow: 0 18px 55px rgba(0, 0, 0, .30);
+            --shadow2: 0 10px 26px rgba(2, 6, 23, .10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1220;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 10px 12px;
+            background: rgba(11, 18, 32, .78);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .topbar .left {
+            font-weight: 850;
+            font-size: 13px;
+            letter-spacing: .2px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .10);
+            border: 1px solid rgba(255, 255, 255, .14);
+            font-weight: 850;
+            font-size: 12px;
+        }
+
+        .topbar .right {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid rgba(255, 255, 255, .16);
+            background: rgba(255, 255, 255, .06);
+            color: #e5e7eb;
+            padding: 8px 10px;
+            border-radius: 12px;
+            font-weight: 850;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, .10);
+        }
+
+        .btn.primary {
+            background: rgba(255, 255, 255, .16);
+            color: #0b1220;
+            border-color: rgba(255, 255, 255, .22);
+        }
+
+        .stage {
+            height: calc(100vh - 52px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .deck {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide {
+            width: var(--slide-w);
+            height: var(--slide-h);
+            background: var(--bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            transform-origin: center center;
+            border: 1px solid rgba(2, 6, 23, .08);
+        }
+
+        .slide-top {
+            height: 64px;
+            background:
+                linear-gradient(90deg, rgba(37, 99, 235, .10), rgba(14, 165, 233, .06) 35%, rgba(255, 255, 255, 0) 75%),
+                linear-gradient(0deg, rgba(2, 6, 23, .04), rgba(2, 6, 23, .00));
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--pad);
+            gap: 14px;
+        }
+
+        .slide-top .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .mark {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--a1), var(--a2));
+            box-shadow: 0 0 0 5px rgba(37, 99, 235, .12);
+            flex: 0 0 auto;
+        }
+
+        .school {
+            font-weight: 950;
+            font-size: 14px;
+            color: var(--ink);
+            letter-spacing: .2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 760px;
+        }
+
+        .slide-top .right {
+            font-weight: 900;
+            font-size: 13px;
+            color: var(--muted);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .content {
+            padding: 18px var(--pad) 76px;
+            height: calc(var(--slide-h) - 64px);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 52px;
+            line-height: 1.06;
+            letter-spacing: -0.35px;
+            color: var(--ink);
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 24px;
+            color: var(--muted);
+            line-height: 1.25;
+            font-weight: 800;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1.12fr .88fr;
+            gap: 16px;
+            align-items: start;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .grid3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+            align-items: start;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .box {
+            position: relative;
+            border: 1px solid var(--line);
+            background: var(--soft);
+            border-radius: var(--radius);
+            padding: 16px 16px 16px 18px;
+            box-shadow: var(--shadow2);
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .box::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: linear-gradient(180deg, rgba(37, 99, 235, .90), rgba(14, 165, 233, .65));
+            opacity: .55;
+        }
+
+        .box.alt {
+            background: var(--soft2);
+        }
+
+        .box.alt::before {
+            background: linear-gradient(180deg, rgba(16, 185, 129, .85), rgba(245, 158, 11, .65));
+            opacity: .45;
+        }
+
+        .box h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: .55px;
+            color: var(--muted);
+            font-weight: 950;
+        }
+
+        .box p,
+        .box li {
+            margin: 0;
+            font-size: 22px;
+            line-height: 1.45;
+            color: var(--ink);
+            font-weight: 760;
+        }
+
+        .box ul {
+            margin: 10px 0 0 22px;
+        }
+
+        .box li {
+            margin: 8px 0;
+        }
+
+        .note {
+            font-size: 18px;
+            color: var(--muted);
+            font-weight: 800;
+            line-height: 1.35;
+        }
+
+        .footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 12px var(--pad);
+            border-top: 1px solid var(--line);
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+        .list-mode .stage {
+            height: auto;
+            align-items: flex-start;
+            padding: 18px 14px 40px;
+        }
+
+        .list-mode .deck {
+            display: grid;
+            gap: 20px;
+            justify-items: center;
+            width: 100%;
+        }
+
+        @media print {
+            .topbar {
+                display: none !important;
+            }
+
+            body {
+                background: #fff !important;
+            }
+
+            .stage {
+                height: auto !important;
+                padding: 0 !important;
+            }
+
+            .deck {
+                display: block !important;
+            }
+
+            .slide {
+                display: block !important;
+                transform: none !important;
+                width: 29.7cm !important;
+                height: 21.0cm !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                page-break-after: always;
+                break-after: page;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="left">
+            <span class="pill" id="status">Slide 1/6</span>
+            <span>ETEAVS • Programação Desktop (Python) • Aula 09</span>
+        </div>
+        <div class="right">
+            <button class="btn" onclick="prev()">◀</button>
+            <button class="btn" onclick="next()">▶</button>
+            <button class="btn" onclick="toggleList()">Modo lista</button>
+            <button class="btn primary" onclick="window.print()">Salvar em PDF</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="deck" id="deck">
+            <section class="slide" data-title="Capa">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Escola Técnica Estadual Ariano Vilar Suassuna (ETEAVS)</div>
+                    </div>
+                    <div class="right">Aula 09 • Semana 9 • 19h–22h</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Programação Desktop (Python)</h1>
+                    <p class="subtitle">Aula 09 — Dicionários</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Objetivos de hoje</h3>
+                            <ul>
+                                <li>Entender chave/valor</li>
+                                <li>Organizar dados estruturados</li>
+                                <li>Modelar cadastro com dicionários</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3>Produto da aula</h3>
+                            <ul>
+                                <li>Cadastro de alunos/produtos</li>
+                                <li>Listagem formatada</li>
+                                <li>Busca por chave</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Dados mais organizados que listas simples.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Professor: Ailson Gomes de Oliveira</div>
+                    <div>Slide 1</div>
+                </div>
+            </section>
+
+            <section class="slide" data-title="Roteiro">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Aula 09 — Roteiro</div>
+                    </div>
+                    <div class="right">4h • conceito → prática</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Roteiro da noite</h1>
+                    <p class="subtitle">Dados estruturados</p>
+
+                    <div class="grid3">
+                        <div class="box">
+                            <h3>Bloco 1</h3>
+                            <ul>
+                                <li>Criação de dicionário</li>
+                                <li>Acesso por chave</li>
+                                <li>Atualização de valores</li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3>Bloco 2</h3>
+                            <ul>
+                                <li>Cadastro com dicionários</li>
+                                <li>Listagem organizada</li>
+                                <li>Erros comuns</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3>Blocos 3–4</h3>
+                            <ul>
+                                <li>Prática orientada</li>
+                                <li>Busca por chave</li>
+                                <li>Exercício evolutivo</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Dicionários na prática</div>
+                    <div>Slide 2</div>
+                </div>
+            </section>
+
+            <section class="slide" data-title="Conteúdo">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Conceitos principais</div>
+                    </div>
+                    <div class="right">dict</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Dicionários</h1>
+                    <p class="subtitle">Chave → valor</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>O que aprender</h3>
+                            <ul>
+                                <li>dict = {"chave": valor}</li>
+                                <li>Acesso por chave</li>
+                                <li>Atualização e inclusão</li>
+                                <li>Listas de dicionários</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3>Erros comuns</h3>
+                            <ul>
+                                <li>Chave inexistente</li>
+                                <li>Repetir chave sem querer</li>
+                                <li>Confundir chave e valor</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Chaves são únicas.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Dados organizados</div>
+                    <div>Slide 3</div>
+                </div>
+            </section>
+
+            <section class="slide" data-title="Demonstração guiada">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Demonstração guiada</div>
+                    </div>
+                    <div class="right">cadastro</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Cadastro com dicionários</h1>
+                    <p class="subtitle">Aluno: nome, turma, média</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Passo a passo</h3>
+                            <ul>
+                                <li>Criar dicionário de aluno</li>
+                                <li>Adicionar em lista</li>
+                                <li>Listar por chave</li>
+                                <li>Buscar pelo nome</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3>Você faz</h3>
+                            <ul>
+                                <li>Cadastro de produtos</li>
+                                <li>Preço e estoque</li>
+                                <li>Listagem formatada</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Base do sistema completo.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Demonstração + réplica</div>
+                    <div>Slide 4</div>
+                </div>
+            </section>
+
+            <section class="slide" data-title="Prática e exercício">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Prática orientada</div>
+                    </div>
+                    <div class="right">mão na massa</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Prática orientada</h1>
+                    <p class="subtitle">Cadastro com dicionários</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Exercícios guiados</h3>
+                            <ul>
+                                <li>Lista de alunos (dict)</li>
+                                <li>Busca por matrícula</li>
+                                <li>Atualizar média</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3>Exercício evolutivo</h3>
+                            <ul>
+                                <li>Cadastro de produtos</li>
+                                <li>Relatório de estoque</li>
+                                <li>Valor total em estoque</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Preparação para revisão final do módulo.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Meta: dados estruturados</div>
+                    <div>Slide 5</div>
+                </div>
+            </section>
+
+            <section class="slide" data-title="Checklist e próxima aula">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Fechamento</div>
+                    </div>
+                    <div class="right">checklist</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Checklist de saída</h1>
+                    <p class="subtitle">Antes de ir embora, confirme</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Você conseguiu?</h3>
+                            <ul>
+                                <li>Criar e usar dicionários</li>
+                                <li>Listar por chave</li>
+                                <li>Buscar registros</li>
+                                <li>Salvar o notebook organizado</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3>Próxima aula (Aula 10)</h3>
+                            <ul>
+                                <li>Tuplas e conjuntos</li>
+                                <li>Revisão do módulo</li>
+                                <li>Busca e filtragem</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Fecharemos o Módulo 3.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Dicionários dominados</div>
+                    <div>Slide 6</div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const status = document.getElementById('status');
+        let idx = 0;
+        let listMode = false;
+
+        function fitSlide(slide) {
+            const topbarH = 52;
+            const availW = window.innerWidth - 28;
+            const availH = window.innerHeight - topbarH - 28;
+            const scale = Math.min(availW / 1280, availH / 720, 1);
+            slide.style.transform = `scale(${scale})`;
+        }
+
+        function updateStatus() {
+            status.textContent = `Slide ${idx + 1}/${slides.length}`;
+        }
+
+        function showOne() {
+            slides.forEach((s, i) => s.style.display = (i === idx ? 'block' : 'none'));
+            fitSlide(slides[idx]);
+            updateStatus();
+        }
+
+        function showAll() {
+            slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; });
+            status.textContent = `Lista (${slides.length} slides)`;
+        }
+
+        function next() { if (listMode) return; idx = Math.min(idx + 1, slides.length - 1); showOne(); }
+        function prev() { if (listMode) return; idx = Math.max(idx - 1, 0); showOne(); }
+
+        function toggleList() {
+            listMode = !listMode;
+            document.body.classList.toggle('list-mode', listMode);
+            if (listMode) showAll(); else showOne();
+        }
+        window.toggleList = toggleList;
+        window.next = next;
+        window.prev = prev;
+
+        window.addEventListener('beforeprint', () => {
+            slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; });
+        });
+        window.addEventListener('afterprint', () => {
+            if (listMode) showAll(); else showOne();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') next();
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+            if (e.key.toLowerCase() === 'l') toggleList();
+        });
+
+        window.addEventListener('resize', () => { if (!listMode && slides[idx]) fitSlide(slides[idx]); });
+        showOne();
+    </script>
+</body>
+
+</html>

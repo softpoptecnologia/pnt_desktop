@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aula 03 — Programação Desktop (Python) — ETEAVS</title>
+    <style>
+        :root {
+            --slide-w: 1280px;
+            --slide-h: 720px;
+            --bg: #ffffff;
+            --ink: #0f172a;
+            --muted: #475569;
+            --line: #e2e8f0;
+            --soft: #f8fafc;
+            --soft2: #f1f5f9;
+            --a1: #2563eb;
+            --a2: #0ea5e9;
+            --a3: #10b981;
+            --a4: #f59e0b;
+            --a5: #8b5cf6;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+            --radius: 18px;
+            --radius2: 14px;
+            --pad: 46px;
+            --shadow: 0 18px 55px rgba(0, 0, 0, .30);
+            --shadow2: 0 10px 26px rgba(2, 6, 23, .10);
+        }
+
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            background: #0b1220;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--ink);
+        }
+        .topbar {
+            position: sticky; top: 0; z-index: 50;
+            padding: 10px 12px; background: rgba(11, 18, 32, .78);
+            backdrop-filter: blur(8px); border-bottom: 1px solid rgba(255, 255, 255, .08);
+            color: #e5e7eb; display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; flex-wrap: wrap;
+        }
+        .topbar .left {
+            font-weight: 850; font-size: 13px; letter-spacing: .2px; white-space: nowrap;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 10px; border-radius: 999px;
+            background: rgba(255, 255, 255, .10);
+            border: 1px solid rgba(255, 255, 255, .14);
+            font-weight: 850; font-size: 12px;
+        }
+        .topbar .right { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn {
+            border: 1px solid rgba(255, 255, 255, .16);
+            background: rgba(255, 255, 255, .06);
+            color: #e5e7eb;
+            padding: 8px 10px; border-radius: 12px;
+            font-weight: 850; font-size: 12px;
+            cursor: pointer; user-select: none;
+        }
+        .btn:hover { background: rgba(255, 255, 255, .10); }
+        .btn.primary {
+            background: rgba(255, 255, 255, .16);
+            color: #0b1220; border-color: rgba(255, 255, 255, .22);
+        }
+        .stage {
+            height: calc(100vh - 52px);
+            display: flex; align-items: center; justify-content: center; padding: 14px;
+        }
+        .deck { width: 100%; display: flex; justify-content: center; align-items: center; }
+        .slide {
+            width: var(--slide-w); height: var(--slide-h); background: var(--bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); overflow: hidden; position: relative; transform-origin: center center;
+            border: 1px solid rgba(2, 6, 23, .08);
+        }
+        .slide-top {
+            height: 64px;
+            background:
+                linear-gradient(90deg, rgba(37, 99, 235, .10), rgba(14, 165, 233, .06) 35%, rgba(255, 255, 255, 0) 75%),
+                linear-gradient(0deg, rgba(2, 6, 23, .04), rgba(2, 6, 23, .00));
+            border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); gap: 14px;
+        }
+        .slide-top .left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .mark { width: 12px; height: 12px; border-radius: 999px; background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 0 0 5px rgba(37, 99, 235, .12); flex: 0 0 auto; }
+        .school {
+            font-weight: 950; font-size: 14px; color: var(--ink); letter-spacing: .2px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 760px;
+        }
+        .slide-top .right { font-weight: 900; font-size: 13px; color: var(--muted); text-align: right; white-space: nowrap; }
+        .content { padding: 18px var(--pad) 76px; height: calc(var(--slide-h) - 64px); display: flex; flex-direction: column; gap: 16px; }
+        .title { margin: 0; font-size: 52px; line-height: 1.06; letter-spacing: -0.35px; color: var(--ink); }
+        .subtitle { margin: 0; font-size: 24px; color: var(--muted); line-height: 1.25; font-weight: 800; }
+        .chiprow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line);
+            background: var(--soft); font-weight: 900; color: var(--ink); font-size: 14px;
+            box-shadow: 0 6px 14px rgba(2, 6, 23, .06);
+        }
+        .chip svg { width: 16px; height: 16px; }
+        .c-blue svg { color: var(--a1); }
+        .c-cyan svg { color: var(--a2); }
+        .c-green svg { color: var(--a3); }
+        .c-amber svg { color: var(--a4); }
+        .c-purple svg { color: var(--a5); }
+        .grid2 { display: grid; grid-template-columns: 1.12fr .88fr; gap: 16px; align-items: start; flex: 1; min-height: 0; }
+        .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; flex: 1; min-height: 0; }
+        .box {
+            position: relative; border: 1px solid var(--line); background: var(--soft);
+            border-radius: var(--radius); padding: 16px 16px 16px 18px; box-shadow: var(--shadow2);
+            min-height: 0; overflow: hidden;
+        }
+        .box::before {
+            content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+            background: linear-gradient(180deg, rgba(37, 99, 235, .90), rgba(14, 165, 233, .65)); opacity: .55;
+        }
+        .box.alt { background: var(--soft2); }
+        .box.alt::before { background: linear-gradient(180deg, rgba(16, 185, 129, .85), rgba(245, 158, 11, .65)); opacity: .45; }
+        .box.warn::before { background: linear-gradient(180deg, rgba(245, 158, 11, .95), rgba(239, 68, 68, .60)); opacity: .45; }
+        .box h3 {
+            margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .55px;
+            color: var(--muted); font-weight: 950; display: flex; align-items: center; gap: 10px;
+        }
+        .box h3 svg { width: 18px; height: 18px; }
+        .i-blue { color: var(--a1); }
+        .i-cyan { color: var(--a2); }
+        .i-green { color: var(--a3); }
+        .i-amber { color: var(--a4); }
+        .i-purple { color: var(--a5); }
+        .box p, .box li {
+            margin: 0; font-size: 22px; line-height: 1.45; color: var(--ink); font-weight: 760;
+        }
+        .box ul { margin: 10px 0 0 22px; }
+        .box li { margin: 8px 0; }
+        .note { font-size: 18px; color: var(--muted); font-weight: 800; line-height: 1.35; }
+        .codewrap { position: relative; border-radius: var(--radius2); overflow: hidden; border: 1px solid var(--line); background: #fff; }
+        .copybtn {
+            position: absolute; top: 10px; right: 10px; z-index: 5;
+            border: 1px solid var(--line); background: rgba(248, 250, 252, .95); color: var(--ink);
+            padding: 7px 10px; border-radius: 12px; font-weight: 900; font-size: 12px;
+            cursor: pointer; display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 8px 18px rgba(2, 6, 23, .08);
+        }
+        .copybtn svg { width: 16px; height: 16px; color: var(--a1); }
+        pre.code, pre.out {
+            margin: 0; padding: 12px; padding-top: 44px;
+            font-family: var(--mono); font-size: 18px; line-height: 1.5; color: #0f172a;
+            white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+            overflow-x: hidden; overflow-y: auto; tab-size: 2;
+        }
+        .callout {
+            border: 1px solid var(--line); background: #ffffff; border-radius: var(--radius);
+            padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;
+            box-shadow: 0 10px 22px rgba(2, 6, 23, .08);
+        }
+        .callout svg { width: 22px; height: 22px; flex: 0 0 auto; color: var(--a1); }
+        .callout .text { font-size: 19px; color: var(--muted); font-weight: 850; line-height: 1.35; }
+        .profile-card {
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: var(--shadow2);
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .profile-hero { display: flex; align-items: center; gap: 16px; }
+        .profile-avatar {
+            width: 72px; height: 72px; border-radius: 18px;
+            background: linear-gradient(135deg, var(--a1), var(--a2));
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-weight: 900; font-size: 24px;
+            box-shadow: 0 10px 22px rgba(37, 99, 235, .25);
+        }
+        .profile-name { margin: 0; font-size: 28px; font-weight: 900; color: var(--ink); }
+        .profile-role { margin: 6px 0 0; font-size: 16px; font-weight: 800; color: var(--muted); }
+        .profile-chiprow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .profile-chip {
+            padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line);
+            background: #fff; font-size: 13px; font-weight: 900; color: var(--ink);
+        }
+        .profile-list { margin: 12px 0 0 18px; }
+        .profile-contact {
+            border: 1px dashed var(--line);
+            background: var(--soft);
+            border-radius: 16px;
+            padding: 14px;
+        }
+        .profile-contact h3 {
+            margin: 0 0 8px; font-size: 18px; font-weight: 900; color: var(--ink);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .profile-contact h3 svg { width: 18px; height: 18px; }
+        .profile-contact ul { margin: 6px 0 0 18px; }
+        .profile-contact li { margin: 6px 0; font-size: 18px; font-weight: 760; color: var(--ink); }
+        .profile-contact a {
+            color: var(--a1); font-weight: 900; text-decoration: underline; word-break: break-all;
+        }
+        .footer {
+            position: absolute; left: 0; right: 0; bottom: 0; padding: 12px var(--pad);
+            border-top: 1px solid var(--line); background: #fff;
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            color: var(--muted); font-weight: 900; font-size: 14px;
+        }
+        .toast {
+            position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+            background: rgba(15, 23, 42, .92); color: #fff; padding: 10px 14px; border-radius: 14px;
+            font-weight: 900; font-size: 13px; box-shadow: 0 14px 35px rgba(0, 0, 0, .25);
+            opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; z-index: 9999;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+        .list-mode .stage { height: auto; align-items: flex-start; padding: 18px 14px 40px; }
+        .list-mode .deck { display: grid; gap: 20px; justify-items: center; width: 100%; }
+        @media print {
+            .topbar, .toast { display: none !important; }
+            body { background: #fff !important; }
+            .stage { height: auto !important; padding: 0 !important; }
+            .deck { display: block !important; }
+            .slide {
+                display: block !important; transform: none !important; width: 29.7cm !important; height: 21.0cm !important;
+                border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page;
+            }
+            .copybtn { display: none !important; }
+            pre.code, pre.out { overflow: visible !important; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="left">
+            <span class="pill" id="status">Slide 1/17</span>
+            <span>ETEAVS • Programação Desktop (Python) • Aula 03</span>
+        </div>
+        <div class="right">
+            <button class="btn" onclick="prev()">◀</button>
+            <button class="btn" onclick="next()">▶</button>
+            <button class="btn" onclick="toggleList()">Modo lista</button>
+            <button class="btn primary" onclick="window.print()">Salvar em PDF</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="deck" id="deck">
+            <!-- ICONS -->
+            <template id="ic-info">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" stroke="currentColor" stroke-width="2" />
+                    <path d="M12 10v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <path d="M12 7h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-code">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M8 9 5 12l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M16 9 19 12l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M14 7 10 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-check">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </template>
+            <template id="ic-folder">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
+                        stroke="currentColor" stroke-width="2" />
+                </svg>
+            </template>
+            <template id="ic-bolt">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M13 2 3 14h7l-1 8 12-14h-7l-1-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                </svg>
+            </template>
+            <template id="ic-plus">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-copy">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M9 9h10v10H9V9Z" stroke="currentColor" stroke-width="2" />
+                    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+
+            <!-- SLIDE 1 -->
+            <section class="slide" data-title="Capa">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Escola Técnica Estadual Ariano Vilar Suassuna (ETEAVS)</div>
+                    </div>
+                    <div class="right">Aula 03 • Semana 3 • 19h–22h</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Programação Desktop (Python)</h1>
+                    <p class="subtitle">Aula 03 — Operadores e Condicionais</p>
+                    <div class="chiprow">
+                        <span class="chip c-blue"><span class="ico" data-icon="ic-plus"></span> Teoria base</span>
+                        <span class="chip c-green"><span class="ico" data-icon="ic-check"></span> Exercícios guiados</span>
+                        <span class="chip c-amber"><span class="ico" data-icon="ic-bolt"></span> Sistema simples</span>
+                    </div>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Objetivos de hoje</h3>
+                            <ul>
+                                <li>Usar operadores aritméticos e lógicos.</li>
+                                <li>Fazer comparações com <b>if/elif/else</b>.</li>
+                                <li>Resolver problemas com decisão.</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Produto da aula</h3>
+                            <ul>
+                                <li>Sistema de aprovação por média</li>
+                                <li>Verificador de par/ímpar</li>
+                                <li>Saídas organizadas e claras</li>
+                            </ul>
+                            <div class="callout" style="margin-top:12px;">
+                                <span class="ico" data-icon="ic-info"></span>
+                                <div class="text">Hoje você aprende a decidir: se isso, então aquilo.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Professor: Ailson Gomes de Oliveira</div>
+                    <div>Slide 1</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2 -->
+            <section class="slide" data-title="Roteiro">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Aula 03 — Roteiro</div>
+                    </div>
+                    <div class="right">4h • conceito → prática</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Roteiro da noite</h1>
+                    <p class="subtitle">Operadores + condicionais</p>
+                    <div class="grid3">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Bloco 1</h3>
+                            <ul>
+                                <li>Operadores aritméticos</li>
+                                <li>Comparações</li>
+                                <li>Operadores lógicos</li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Bloco 2</h3>
+                            <ul>
+                                <li>Exemplos com if</li>
+                                <li>Par/ímpar</li>
+                                <li>Erros comuns</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Blocos 3–4</h3>
+                            <ul>
+                                <li>Prática orientada</li>
+                                <li>Sistema de aprovação</li>
+                                <li>Exercício evolutivo</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="callout">
+                        <span class="ico" data-icon="ic-folder"></span>
+                        <div class="text">Regra da aula: toda decisão precisa de condição clara e saída visível.</div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>30% explicação • 70% prática</div>
+                    <div>Slide 2</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3 -->
+            <section class="slide" data-title="Teoria 1">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Operadores aritméticos</div>
+                    </div>
+                    <div class="right">base</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Operadores aritméticos</h1>
+                    <p class="subtitle">Fazer contas no programa</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Principais</h3>
+                            <ul>
+                                <li><b>+</b> soma, <b>-</b> subtração</li>
+                                <li><b>*</b> multiplicação, <b>/</b> divisão</li>
+                                <li><b>%</b> resto da divisão</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Use % para saber se um número é par.</p>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Dica</h3>
+                            <ul>
+                                <li>Divisão quase sempre gera <b>float</b>.</li>
+                                <li>Guarde o resultado em uma variável.</li>
+                                <li>Mostre a saída de forma clara.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Aritmética do dia a dia</div>
+                    <div>Slide 3</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4 -->
+            <section class="slide" data-title="Teoria 1B">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Operadores de atribuição</div>
+                    </div>
+                    <div class="right">+=, -=, *= ...</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Operadores de atribuição</h1>
+                    <p class="subtitle">Atalhos para atualizar valores</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Mais usados</h3>
+                            <ul>
+                                <li><b>+=</b> soma e guarda</li>
+                                <li><b>-=</b> subtrai e guarda</li>
+                                <li><b>*=</b> multiplica e guarda</li>
+                                <li><b>/=</b> divide e guarda</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Outros úteis</h3>
+                            <ul>
+                                <li><b>//=</b> divisão inteira</li>
+                                <li><b>%=</b> resto da divisão</li>
+                                <li><b>**=</b> potência</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Ex: total += valor (mesmo que total = total + valor)</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Atualização rápida de variáveis</div>
+                    <div>Slide 4</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5 -->
+            <section class="slide" data-title="Teoria 2">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Comparações</div>
+                    </div>
+                    <div class="right">relacionais</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Operadores relacionais</h1>
+                    <p class="subtitle">Comparar valores</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Comparações</h3>
+                            <ul>
+                                <li><b>&gt;</b>, <b>&lt;</b>, <b>&gt;=</b>, <b>&lt;=</b></li>
+                                <li><b>==</b> igual, <b>!=</b> diferente</li>
+                                <li>Resultado é <b>True</b> ou <b>False</b></li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Exemplo rápido</h3>
+                            <ul>
+                                <li>10 &gt; 5 → <b>True</b></li>
+                                <li>7 == 8 → <b>False</b></li>
+                                <li>3 != 3 → <b>False</b></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Comparação gera decisão</div>
+                    <div>Slide 5</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5 -->
+            <section class="slide" data-title="Teoria 3">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Operadores lógicos</div>
+                    </div>
+                    <div class="right">and/or/not</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Operadores lógicos</h1>
+                    <p class="subtitle">Juntar condições</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Conceito</h3>
+                            <ul>
+                                <li><b>and</b>: tudo precisa ser verdadeiro</li>
+                                <li><b>or</b>: basta um verdadeiro</li>
+                                <li><b>not</b>: inverte o resultado</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Exemplo</h3>
+                            <ul>
+                                <li>nota &gt;= 7 <b>and</b> faltas &lt;= 10</li>
+                                <li>idade &lt; 12 <b>or</b> idade &gt; 60</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Serve para regras mais completas.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Condições combinadas</div>
+                    <div>Slide 6</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6 -->
+            <section class="slide" data-title="Teoria 4">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Condicionais</div>
+                    </div>
+                    <div class="right">if/elif/else</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Estruturas condicionais</h1>
+                    <p class="subtitle">Tomar decisões no programa</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Estrutura</h3>
+                            <ul>
+                                <li><b>if</b> executa quando a condição é verdadeira</li>
+                                <li><b>elif</b> cria novas condições</li>
+                                <li><b>else</b> pega o restante</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Regra de ouro</h3>
+                            <ul>
+                                <li>Indentação é obrigatória.</li>
+                                <li>Cada bloco tem seu recuo.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Sem indentação correta, dá erro.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Decisão clara</div>
+                    <div>Slide 7</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7 -->
+            <section class="slide" data-title="Código 1">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Exemplo 1 — Comparação</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Comparar dois números</h1>
+                    <p class="subtitle">Maior, menor ou igual</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+a = int(input("Digite o primeiro: "))
+b = int(input("Digite o segundo: "))
+if a > b:
+    print("O primeiro é maior.")
+elif a < b:
+    print("O segundo é maior.")
+else:
+    print("São iguais.")
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada (exemplo)</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Digite o primeiro: 8
+Digite o segundo: 3
+O primeiro é maior.
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Comparação simples</div>
+                    <div>Slide 8</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8 -->
+            <section class="slide" data-title="Código 2">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Exemplo 2 — Par ou ímpar</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Par ou ímpar</h1>
+                    <p class="subtitle">Usando o operador %</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+n = int(input("Digite um numero: "))
+if n % 2 == 0:
+    print("Par")
+else:
+    print("Impar")
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada (exemplo)</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Digite um numero: 15
+Impar
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Resto da divisão</div>
+                    <div>Slide 9</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 9 -->
+            <section class="slide" data-title="Código 3">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Exemplo 3 — Aprovação</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Sistema de aprovação</h1>
+                    <p class="subtitle">Usando if/elif/else</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+n1 = float(input("Nota 1: "))
+n2 = float(input("Nota 2: "))
+media = (n1 + n2) / 2
+if media >= 7:
+    print("Aprovado")
+elif media >= 5:
+    print("Recuperacao")
+else:
+    print("Reprovado")
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada (exemplo)</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Nota 1: 6
+Nota 2: 7
+Recuperacao
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Decisão por faixa</div>
+                    <div>Slide 10</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10 -->
+            <section class="slide" data-title="Teoria 5">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Erros comuns</div>
+                    </div>
+                    <div class="right">atenção</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Erros comuns em condicionais</h1>
+                    <p class="subtitle">Evite problemas simples</p>
+                    <div class="grid2">
+                        <div class="box warn">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Problemas frequentes</h3>
+                            <ul>
+                                <li>Usar <b>=</b> no lugar de <b>==</b></li>
+                                <li>Esquecer de converter o input</li>
+                                <li>Indentacao errada</li>
+                                <li>Condição impossível</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Como corrigir</h3>
+                            <ul>
+                                <li>Leia a linha do erro.</li>
+                                <li>Confira o recuo dos blocos.</li>
+                                <li>Teste com valores simples.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Processo: ler → corrigir → testar.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Erro ensina</div>
+                    <div>Slide 11</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 11 -->
+            <section class="slide" data-title="Prática">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Prática orientada</div>
+                    </div>
+                    <div class="right">exercícios</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Prática orientada</h1>
+                    <p class="subtitle">Exercícios com decisão</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Exercícios guiados</h3>
+                            <ul>
+                                <li>Maior de dois números</li>
+                                <li>Par ou ímpar</li>
+                                <li>Desconto por valor</li>
+                                <li>Verificar idade mínima</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Exercício evolutivo</h3>
+                            <ul>
+                                <li>Sistema de aprovação completo</li>
+                                <li>Mensagem personalizada</li>
+                                <li>Saída organizada</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Use if/elif/else corretamente.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Meta: decisões corretas</div>
+                    <div>Slide 12</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12 -->
+            <section class="slide" data-title="Modelo">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Modelo — Desconto</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Modelo: desconto por faixa</h1>
+                    <p class="subtitle">Exemplo para adaptar</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+valor = float(input("Valor da compra: "))
+if valor >= 200:
+    desconto = 0.15
+elif valor >= 100:
+    desconto = 0.10
+else:
+    desconto = 0.05
+final = valor - (valor * desconto)
+print("Total com desconto:", final)
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada (exemplo)</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Valor da compra: 120
+Total com desconto: 108.0
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Modelo com faixas</div>
+                    <div>Slide 13</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 13 -->
+            <section class="slide" data-title="Mini-desafio">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Mini-desafio</div>
+                    </div>
+                    <div class="right">15–25 min</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Mini-desafio</h1>
+                    <p class="subtitle">Sistema de aprovação com mensagem</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Requisitos</h3>
+                            <ul>
+                                <li>Ler nome e duas notas</li>
+                                <li>Calcular média</li>
+                                <li>Mostrar situação + mensagem</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Ex: "Parabéns, aprovado!"</p>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Critérios</h3>
+                            <ul>
+                                <li>Sem erros</li>
+                                <li>Saída clara</li>
+                                <li>Organização do código</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Mostre ao professor rodando.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Desafio rápido</div>
+                    <div>Slide 14</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 14 -->
+            <section class="slide" data-title="Checklist">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Checklist de saída</div>
+                    </div>
+                    <div class="right">antes de sair</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Checklist</h1>
+                    <p class="subtitle">Confirme antes de ir embora</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Você conseguiu?</h3>
+                            <ul>
+                                <li>Usar operadores e comparações</li>
+                                <li>Aplicar if/elif/else</li>
+                                <li>Resolver par/ímpar</li>
+                                <li>Organizar a saída</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Próxima aula (Aula 04)</h3>
+                            <ul>
+                                <li>Laço <b>while</b></li>
+                                <li>Validação de dados</li>
+                                <li>Menu em terminal</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Traga o notebook salvo.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Base de decisão concluída</div>
+                    <div>Slide 15</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 16 -->
+            <section class="slide" data-title="Agradecimento">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Obrigado!</div>
+                    </div>
+                    <div class="right">perfil do professor</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Obrigado pela aula!</h1>
+                    <p class="subtitle">Mini perfil do professor</p>
+                    <div class="profile-card">
+                        <div>
+                            <div class="profile-hero">
+                                <div class="profile-avatar">AG</div>
+                                <div>
+                                    <p class="profile-name">Ailson Gomes de Oliveira</p>
+                                    <p class="profile-role">Professor de Programação Desktop (Python)</p>
+                                </div>
+                            </div>
+                            <div class="profile-chiprow">
+                                <span class="profile-chip">Licenciado em Computação</span>
+                                <span class="profile-chip">Mestre em Engenharia da Computação</span>
+                                <span class="profile-chip">Doutorando em Engenharia da Computação</span>
+                            </div>
+                            <ul class="profile-list">
+                                <li>Foco em lógica, organização e projetos práticos.</li>
+                                <li>Experiência em ensino técnico e projetos aplicados.</li>
+                            </ul>
+                        </div>
+                        <div class="profile-contact">
+                            <h3><span class="ico i-purple" data-icon="ic-folder"></span> Contato</h3>
+                            <ul>
+                                <li>Email: ailson@softpop.com.br</li>
+                                <li>Lattes: <a href="https://lattes.cnpq.br/7719679249347094" target="_blank" rel="noopener">https://lattes.cnpq.br/7719679249347094</a></li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Currículo: https://lattes.cnpq.br/7719679249347094</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Fechamento</div>
+                    <div>Slide 16</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 17 -->
+            <section class="slide" data-title="Material">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Material completo</div>
+                    </div>
+                    <div class="right">PDF</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Como gerar PDF do material</h1>
+                    <p class="subtitle">Para estudar depois</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Para projetar</h3>
+                            <ul>
+                                <li>Use setas para navegar</li>
+                                <li>Modo lista: botao "Modo lista"</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Para PDF</h3>
+                            <ul>
+                                <li><b>Ctrl+P</b> (Imprimir)</li>
+                                <li>Layout: <b>Paisagem</b></li>
+                                <li>Destino: <b>Salvar em PDF</b></li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Impressao gera todos os slides.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Voce controla: projetar ou exportar</div>
+                    <div>Slide 17</div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Copiado!</div>
+
+    <script>
+        (function () {
+            const templates = {};
+            document.querySelectorAll('template[id]').forEach(t => {
+                const el = t.content.firstElementChild;
+                if (el) templates[t.id] = el;
+            });
+            document.querySelectorAll('.ico[data-icon]').forEach(span => {
+                const id = span.getAttribute('data-icon');
+                const src = templates[id];
+                if (src) span.replaceWith(src.cloneNode(true));
+                else span.remove();
+            });
+        })();
+
+        function normalizePre(pre) {
+            let text = pre.textContent.replace(/\r\n/g, '\n');
+            text = text.replace(/^\n+/, '').replace(/\n+$/, '');
+            const lines = text.split('\n');
+            let minIndent = Infinity;
+            for (const line of lines) {
+                if (line.trim() === '') continue;
+                const m = line.match(/^(\s+)/);
+                if (m) minIndent = Math.min(minIndent, m[1].length);
+                else { minIndent = 0; break; }
+            }
+            if (minIndent !== Infinity && minIndent > 0) {
+                text = lines.map(l => l.startsWith(' '.repeat(minIndent)) ? l.slice(minIndent) : l).join('\n');
+            }
+            pre.textContent = text;
+        }
+        document.querySelectorAll('pre[data-normalize]').forEach(normalizePre);
+
+        const toast = document.getElementById('toast');
+        let toastTimer = null;
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 900);
+        }
+        async function copyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Copiado!');
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Copiado!');
+                } catch (err) {
+                    showToast('Nao foi possivel copiar');
+                }
+                document.body.removeChild(ta);
+            }
+        }
+        document.querySelectorAll('.copybtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const wrap = btn.closest('.codewrap');
+                const pre = wrap ? wrap.querySelector('pre') : null;
+                if (pre) copyText(pre.textContent);
+            });
+        });
+
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const status = document.getElementById('status');
+        let idx = 0;
+        let listMode = false;
+
+        function fitSlide(slide) {
+            const topbarH = 52;
+            const availW = window.innerWidth - 28;
+            const availH = window.innerHeight - topbarH - 28;
+            const scale = Math.min(availW / 1280, availH / 720, 1);
+            slide.style.transform = `scale(${scale})`;
+        }
+        function updateStatus() { status.textContent = `Slide ${idx + 1}/${slides.length}`; }
+        function showOne() {
+            slides.forEach((s, i) => s.style.display = (i === idx ? 'block' : 'none'));
+            fitSlide(slides[idx]);
+            updateStatus();
+        }
+        function showAll() {
+            slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; });
+            status.textContent = `Lista (${slides.length} slides)`;
+        }
+        function next() { if (listMode) return; idx = Math.min(idx + 1, slides.length - 1); showOne(); }
+        function prev() { if (listMode) return; idx = Math.max(idx - 1, 0); showOne(); }
+        function toggleList() {
+            listMode = !listMode;
+            document.body.classList.toggle('list-mode', listMode);
+            if (listMode) showAll(); else showOne();
+        }
+        window.toggleList = toggleList;
+        window.next = next;
+        window.prev = prev;
+        window.addEventListener('beforeprint', () => { slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; }); });
+        window.addEventListener('afterprint', () => { if (listMode) showAll(); else showOne(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') next();
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+            if (e.key.toLowerCase() === 'l') toggleList();
+            if (e.key.toLowerCase() === 'c') {
+                if (listMode) return;
+                const visible = slides[idx];
+                const pre = visible ? visible.querySelector('.codewrap pre') : null;
+                if (pre) copyText(pre.textContent);
+            }
+        });
+        window.addEventListener('resize', () => { if (!listMode && slides[idx]) fitSlide(slides[idx]); });
+        showOne();
+    </script>
+</body>
+
+</html>

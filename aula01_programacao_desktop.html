@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aula 01 — Programação Desktop (Python) — ETEAVS</title>
+
+    <style>
+        /* =========================
+       TEMA NEUTRO (PROJETOR)
+       ========================= */
+        :root {
+            --slide-w: 1280px;
+            --slide-h: 720px;
+
+            --bg: #ffffff;
+            --ink: #0f172a;
+            /* texto principal */
+            --muted: #334155;
+            /* texto secundário */
+            --soft: #f1f5f9;
+            /* caixas suaves */
+            --line: #e2e8f0;
+            /* bordas suaves */
+            --accent: #0f172a;
+            /* sem cores fortes; usa o próprio ink */
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+            --radius: 16px;
+            --pad: 44px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1220;
+            /* fundo da "área fora do slide" */
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        /* Barra superior (não imprime) */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 10px 12px;
+            background: rgba(11, 18, 32, .78);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .topbar .left {
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: .2px;
+            white-space: nowrap;
+        }
+
+        .topbar .right {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid rgba(255, 255, 255, .16);
+            background: rgba(255, 255, 255, .06);
+            color: #e5e7eb;
+            padding: 8px 10px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, .10);
+        }
+
+        .btn.primary {
+            border-color: rgba(255, 255, 255, .22);
+            background: rgba(255, 255, 255, .16);
+            color: #0b1220;
+        }
+
+        /* Palco */
+        .stage {
+            height: calc(100vh - 52px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        /* Slide 16:9 real */
+        .slide {
+            width: var(--slide-w);
+            height: var(--slide-h);
+            background: var(--bg);
+            border-radius: var(--radius);
+            box-shadow: 0 18px 55px rgba(0, 0, 0, .35);
+            overflow: hidden;
+            position: relative;
+            transform-origin: center center;
+            /* escalado por JS */
+        }
+
+        /* Layout interno do slide */
+        .header {
+            padding: 26px var(--pad) 0;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .brand {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .meta {
+            font-size: 14px;
+            color: var(--muted);
+            text-align: right;
+            line-height: 1.25;
+            font-weight: 700;
+        }
+
+        .content {
+            padding: 10px var(--pad) 56px;
+            height: calc(var(--slide-h) - 56px);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 52px;
+            line-height: 1.08;
+            letter-spacing: -0.3px;
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 24px;
+            color: var(--muted);
+            line-height: 1.25;
+            font-weight: 650;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1.12fr .88fr;
+            gap: 18px;
+            align-items: start;
+            flex: 1;
+        }
+
+        .box {
+            border: 1px solid var(--line);
+            background: var(--soft);
+            border-radius: var(--radius);
+            padding: 18px;
+        }
+
+        .box h3 {
+            margin: 0 0 10px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .box p,
+        .box li {
+            margin: 0;
+            font-size: 22px;
+            line-height: 1.45;
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .box ul {
+            margin: 10px 0 0 22px;
+        }
+
+        .box li {
+            margin: 8px 0;
+        }
+
+        .note {
+            font-size: 18px;
+            color: var(--muted);
+            font-weight: 650;
+            line-height: 1.35;
+        }
+
+        .code {
+            font-family: var(--mono);
+            font-size: 18px;
+            line-height: 1.4;
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+            overflow: auto;
+            white-space: pre;
+            color: #0f172a;
+        }
+
+        .footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 14px var(--pad);
+            border-top: 1px solid var(--line);
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* Slide com lista grande */
+        .bullets li {
+            font-size: 24px;
+        }
+
+        /* Slide com 3 colunas */
+        .grid3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            align-items: start;
+            flex: 1;
+        }
+
+        /* SVG responsivo dentro do box */
+        .diagram {
+            width: 100%;
+            height: auto;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid var(--line);
+            padding: 10px;
+        }
+
+        /* =========
+       MODO LISTA
+       ========= */
+        .list-mode .stage {
+            height: auto;
+            align-items: flex-start;
+            padding: 18px 14px 40px;
+        }
+
+        .list-mode .deck {
+            display: grid;
+            gap: 20px;
+            justify-items: center;
+            width: 100%;
+        }
+
+        /* =========
+       PRINT / PDF
+       - Sempre imprime TODOS os slides
+       - 1 slide por página, paisagem
+       ========= */
+        @media print {
+            .topbar {
+                display: none !important;
+            }
+
+            body {
+                background: #fff !important;
+            }
+
+            .stage {
+                height: auto !important;
+                padding: 0 !important;
+            }
+
+            .deck {
+                display: block !important;
+            }
+
+            .slide {
+                transform: none !important;
+                width: 29.7cm !important;
+                /* A4 paisagem */
+                height: 21.0cm !important;
+                /* A4 paisagem */
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                page-break-after: always;
+                break-after: page;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="left" id="status">ETEAVS • Programação Desktop (Python) • Aula 01 • Slide 1/10</div>
+        <div class="right">
+            <button class="btn" onclick="prev()">◀</button>
+            <button class="btn" onclick="next()">▶</button>
+            <button class="btn" onclick="toggleList()">Modo lista (ver todos)</button>
+            <button class="btn primary" onclick="window.print()">Salvar em PDF</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="deck" id="deck">
+
+            <!-- SLIDE 1 -->
+            <section class="slide" data-title="Capa">
+                <div class="header">
+                    <div class="brand">Escola Técnica Estadual Ariano Vilar Suassuna (ETEAVS)</div>
+                    <div class="meta">Curso: Técnico em Desenvolvimento de Sistemas<br>19h–22h • 4h</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Aula 01</h1>
+                    <p class="subtitle">Introdução à Programação Desktop + Ambiente Python/IDE</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Objetivos de hoje</h3>
+                            <ul class="bullets">
+                                <li>Entender a trilha do semestre: <b>terminal → desktop</b>.</li>
+                                <li>Preparar o ambiente (Python + IDE) e executar scripts.</li>
+                                <li>Criar os primeiros programas e aprender a corrigir erros comuns.</li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3>Entregas da aula</h3>
+                            <ul class="bullets">
+                                <li>Pasta do semestre criada</li>
+                                <li><b>hello.py</b> executando</li>
+                                <li><b>cartao.py</b> executando</li>
+                            </ul>
+                            <p class="note" style="margin-top:12px;">Hoje é “aula de destravar”: todo mundo precisa
+                                rodar código.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Professor: Ailson Gomes de Oliveira</div>
+                    <div>Aula 01 • Semana 1</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2 -->
+            <section class="slide" data-title="Como vamos aprender">
+                <div class="header">
+                    <div class="brand">Programação Desktop • Python</div>
+                    <div class="meta">Estratégia didática</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Como vamos aprender</h1>
+                    <p class="subtitle">30% explicação • 70% prática (código evolui toda semana)</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Regra do semestre</h3>
+                            <ul class="bullets">
+                                <li>Primeiro resolve <b>no terminal</b>.</li>
+                                <li>Depois salva dados (<b>arquivo/JSON</b>).</li>
+                                <li>Por fim vira <b>aplicação desktop</b> com telas.</li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3>Combinados</h3>
+                            <ul class="bullets">
+                                <li>Nome de arquivo sem espaço (ex.: <b>aula01</b>).</li>
+                                <li>Salvar sempre antes de executar.</li>
+                                <li>Erro não é “ruim”: é pista (vamos ler e corrigir).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Meta: autonomia para programar</div>
+                    <div>Slide 2</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3 -->
+            <section class="slide" data-title="O que é desktop">
+                <div class="header">
+                    <div class="brand">Conceitos</div>
+                    <div class="meta">Desktop vs Web</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">O que é um programa desktop?</h1>
+                    <p class="subtitle">Aplicação que roda no computador do usuário</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Exemplos reais</h3>
+                            <ul class="bullets">
+                                <li>Sistema de controle de estoque local</li>
+                                <li>Sistema de chamados da escola</li>
+                                <li>Agenda de atendimentos</li>
+                                <li>Controle de laboratório</li>
+                            </ul>
+                        </div>
+
+                        <div class="box">
+                            <h3>O que muda na prática?</h3>
+                            <ul class="bullets">
+                                <li>Interface (telas) + lógica + dados</li>
+                                <li>Sem internet, pode funcionar offline</li>
+                                <li>Instalação e organização do projeto importam</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="note">Hoje: só terminal e ambiente. Tela (GUI) só quando a lógica estiver madura.</div>
+                </div>
+                <div class="footer">
+                    <div>Fundamento: separar “tela” de “regra”</div>
+                    <div>Slide 3</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4 -->
+            <section class="slide" data-title="Setup passo a passo">
+                <div class="header">
+                    <div class="brand">Ambiente</div>
+                    <div class="meta">Passo a passo</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Setup (passo a passo)</h1>
+                    <p class="subtitle">Objetivo: criar um .py e executar sem erro</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>1) Organização de pastas</h3>
+                            <div class="code">programacao_desktop_2026/
+                                aula01/
+                                aula02/
+                                projetos/
+                                projeto_final/</div>
+                            <p class="note" style="margin-top:10px;">Sempre: 1 pasta por aula. Facilita estudar e
+                                entregar.</p>
+                        </div>
+
+                        <div class="box">
+                            <h3>2) Check rápido do Python</h3>
+                            <p class="note">No terminal (ou no console da IDE), verifique se o Python roda:</p>
+                            <div class="code">python --version</div>
+                            <p class="note" style="margin-top:10px;">Se der erro, o professor ajusta o PATH ou usa a IDE
+                                para executar.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Meta: todo mundo executando código hoje</div>
+                    <div>Slide 4</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5 -->
+            <section class="slide" data-title="Primeiro programa">
+                <div class="header">
+                    <div class="brand">Mão no código</div>
+                    <div class="meta">hello.py</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Primeiro programa</h1>
+                    <p class="subtitle">Criar, salvar e executar: <b>hello.py</b></p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>1) Crie o arquivo</h3>
+                            <div class="code"># hello.py
+                                print("Olá, mundo!")
+                                print("Meu primeiro programa em Python.")</div>
+                            <p class="note" style="margin-top:10px;">Execute pela IDE ou pelo terminal dentro da pasta.
+                            </p>
+                        </div>
+
+                        <div class="box">
+                            <h3>2) Erros comuns (e como resolver)</h3>
+                            <ul class="bullets">
+                                <li><b>Arquivo .txt</b>: precisa terminar em <b>.py</b></li>
+                                <li><b>Aspas</b> não fechadas: sempre pares</li>
+                                <li><b>Executar fora da pasta</b>: entre na pasta antes</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Regra: leia a mensagem de erro inteira antes de
+                                mexer.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Checkpoint: “eu sei rodar um .py”</div>
+                    <div>Slide 5</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6 -->
+            <section class="slide" data-title="Fluxo editar-executar">
+                <div class="header">
+                    <div class="brand">Pensamento de programador</div>
+                    <div class="meta">Fluxo</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Fluxo do programador</h1>
+                    <p class="subtitle">Editar → salvar → executar → observar → corrigir</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Diagrama (mentalidade)</h3>
+                            <svg class="diagram" viewBox="0 0 1000 360" xmlns="http://www.w3.org/2000/svg" role="img"
+                                aria-label="Fluxo de desenvolvimento">
+                                <rect x="20" y="40" width="180" height="80" rx="14" fill="#ffffff" stroke="#e2e8f0"
+                                    stroke-width="3" />
+                                <text x="110" y="88" text-anchor="middle" font-size="26" font-family="system-ui"
+                                    fill="#0f172a">Editar</text>
+
+                                <rect x="220" y="40" width="180" height="80" rx="14" fill="#ffffff" stroke="#e2e8f0"
+                                    stroke-width="3" />
+                                <text x="310" y="88" text-anchor="middle" font-size="26" font-family="system-ui"
+                                    fill="#0f172a">Salvar</text>
+
+                                <rect x="420" y="40" width="220" height="80" rx="14" fill="#ffffff" stroke="#e2e8f0"
+                                    stroke-width="3" />
+                                <text x="530" y="88" text-anchor="middle" font-size="26" font-family="system-ui"
+                                    fill="#0f172a">Executar</text>
+
+                                <rect x="660" y="40" width="300" height="80" rx="14" fill="#ffffff" stroke="#e2e8f0"
+                                    stroke-width="3" />
+                                <text x="810" y="88" text-anchor="middle" font-size="26" font-family="system-ui"
+                                    fill="#0f172a">Observar saída</text>
+
+                                <path d="M200 80 L220 80" stroke="#0f172a" stroke-width="4" />
+                                <path d="M400 80 L420 80" stroke="#0f172a" stroke-width="4" />
+                                <path d="M640 80 L660 80" stroke="#0f172a" stroke-width="4" />
+
+                                <path d="M810 122 C810 220, 140 220, 140 122" fill="none" stroke="#0f172a"
+                                    stroke-width="4" />
+                                <polygon points="140,122 128,140 152,140" fill="#0f172a" />
+                                <text x="475" y="250" text-anchor="middle" font-size="22" font-family="system-ui"
+                                    fill="#334155">
+                                    Se deu erro: ler mensagem → corrigir → executar novamente
+                                </text>
+                            </svg>
+                            <p class="note" style="margin-top:10px;">Programar é um ciclo. Hoje você aprende o ciclo.
+                            </p>
+                        </div>
+
+                        <div class="box">
+                            <h3>Atividade rápida (5 min)</h3>
+                            <ul class="bullets">
+                                <li>Mude o texto do <b>hello.py</b></li>
+                                <li>Salve</li>
+                                <li>Execute de novo</li>
+                                <li>Confirme que o resultado mudou</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Se não mudou: você esqueceu de salvar ou executou
+                                outro arquivo.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Ciclo de desenvolvimento</div>
+                    <div>Slide 6</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7 -->
+            <section class="slide" data-title="Boas práticas iniciais">
+                <div class="header">
+                    <div class="brand">Qualidade desde a base</div>
+                    <div class="meta">Padrão da turma</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Boas práticas iniciais</h1>
+                    <p class="subtitle">Para o projeto final não virar bagunça</p>
+
+                    <div class="grid3">
+                        <div class="box">
+                            <h3>Nomes</h3>
+                            <ul class="bullets">
+                                <li>Arquivo: <b>sem espaço</b></li>
+                                <li>Variável: <b>clara</b> e minúscula</li>
+                                <li>Evitar: <b>x1</b>, <b>coisa</b>, <b>teste2</b></li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3>Organização</h3>
+                            <ul class="bullets">
+                                <li>1 pasta por aula</li>
+                                <li>1 arquivo por exercício</li>
+                                <li>Salvar antes de executar</li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3>Legibilidade</h3>
+                            <ul class="bullets">
+                                <li>Indentação = 4 espaços</li>
+                                <li>Comentários curtos</li>
+                                <li>Quebra de linhas quando necessário</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p class="note">Hoje ainda é só <b>print</b>, mas as boas práticas começam agora.</p>
+                </div>
+                <div class="footer">
+                    <div>Critério avaliativo: organização e clareza</div>
+                    <div>Slide 7</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8 -->
+            <section class="slide" data-title="Mini-desafio">
+                <div class="header">
+                    <div class="brand">Prática</div>
+                    <div class="meta">15–20 min</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Mini-desafio</h1>
+                    <p class="subtitle">Cartão de apresentação no terminal</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Requisitos</h3>
+                            <ul class="bullets">
+                                <li>Arquivo: <b>cartao.py</b></li>
+                                <li>Exibir: nome, turma, curso</li>
+                                <li>Exibir: 3 curiosidades</li>
+                                <li>Formatação: separadores e alinhamento simples</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Entrega: mostrar executando no computador.</p>
+                        </div>
+
+                        <div class="box">
+                            <h3>Exemplo de saída</h3>
+                            <div class="code">========================
+                                Cartão do Estudante
+                                ========================
+                                Nome: ...
+                                Turma: ...
+                                Curso: ...
+                                - Curiosidade 1: ...
+                                - Curiosidade 2: ...
+                                - Curiosidade 3: ...</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Produto da aula: cartao.py</div>
+                    <div>Slide 8</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 9 -->
+            <section class="slide" data-title="Checklist">
+                <div class="header">
+                    <div class="brand">Fechamento</div>
+                    <div class="meta">Checklist</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Checklist de saída</h1>
+                    <p class="subtitle">Antes de ir embora, confirme</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Você conseguiu?</h3>
+                            <ul class="bullets">
+                                <li>Criar pasta do semestre</li>
+                                <li>Criar e executar <b>hello.py</b></li>
+                                <li>Criar e executar <b>cartao.py</b></li>
+                                <li>Entender o ciclo: editar → salvar → executar</li>
+                            </ul>
+                        </div>
+
+                        <div class="box">
+                            <h3>Se travou, faça isso</h3>
+                            <ul class="bullets">
+                                <li>Leia a mensagem de erro inteira</li>
+                                <li>Veja a linha que o erro aponta</li>
+                                <li>Confira aspas/parênteses e indentação</li>
+                                <li>Peça ajuda com: “meu erro é X”</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Objetivo: autonomia</div>
+                    <div>Slide 9</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10 -->
+            <section class="slide" data-title="Tarefa">
+                <div class="header">
+                    <div class="brand">Próxima aula</div>
+                    <div class="meta">Tarefa</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Tarefa + Próxima aula</h1>
+                    <p class="subtitle">Preparar para Variáveis e Entrada/Saída</p>
+
+                    <div class="grid2">
+                        <div class="box">
+                            <h3>Tarefa (casa)</h3>
+                            <ul class="bullets">
+                                <li>Melhorar o <b>cartao.py</b> (mais organizado e bonito)</li>
+                                <li>Salvar dentro de <b>aula01/</b></li>
+                                <li>Trazer pronto para executar na próxima aula</li>
+                            </ul>
+                        </div>
+
+                        <div class="box">
+                            <h3>Próxima aula (Aula 02)</h3>
+                            <ul class="bullets">
+                                <li>Variáveis e tipos</li>
+                                <li>Entrada e saída de dados</li>
+                                <li>Conversão de tipos</li>
+                                <li>Exercícios: calculadora e conversor</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p class="note">Traga o arquivo pronto: a aula 02 começa codando.</p>
+                </div>
+                <div class="footer">
+                    <div>Semana 2: Fundamentos — variáveis</div>
+                    <div>Slide 10</div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const deck = document.getElementById('deck');
+        const status = document.getElementById('status');
+        let idx = 0;
+        let listMode = false;
+
+        function fitSlide(slide) {
+            // Ajusta para caber no projetor/tela mantendo 16:9
+            const topbarH = 52;
+            const availW = window.innerWidth - 28;
+            const availH = window.innerHeight - topbarH - 28;
+            const scale = Math.min(availW / 1280, availH / 720, 1);
+            slide.style.transform = `scale(${scale})`;
+        }
+
+        function updateStatus() {
+            status.textContent = `ETEAVS • Programação Desktop (Python) • Aula 01 • Slide ${idx + 1}/${slides.length}`;
+        }
+
+        function showOne() {
+            slides.forEach((s, i) => s.style.display = (i === idx ? 'block' : 'none'));
+            fitSlide(slides[idx]);
+            updateStatus();
+        }
+
+        function showAll() {
+            slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; });
+            status.textContent = `ETEAVS • Programação Desktop (Python) • Aula 01 • Lista de slides (${slides.length})`;
+        }
+
+        function next() {
+            if (listMode) return;
+            idx = Math.min(idx + 1, slides.length - 1);
+            showOne();
+        }
+        function prev() {
+            if (listMode) return;
+            idx = Math.max(idx - 1, 0);
+            showOne();
+        }
+
+        function toggleList() {
+            listMode = !listMode;
+            document.body.classList.toggle('list-mode', listMode);
+            if (listMode) showAll(); else showOne();
+        }
+
+        // Teclas para aula
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') next();
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+            if (e.key.toLowerCase() === 'l') toggleList();
+            if (e.key === 'F5') e.preventDefault();
+        });
+
+        window.addEventListener('resize', () => {
+            if (!listMode) fitSlide(slides[idx]);
+        });
+
+        // IMPORTANTE: na impressão, o CSS já força mostrar todos e 1 por página.
+        showOne();
+    </script>
+</body>
+
+</html>

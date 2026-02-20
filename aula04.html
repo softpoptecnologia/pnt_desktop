@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aula 04 — Programação Desktop (Python) — ETEAVS</title>
+    <style>
+        :root {
+            --slide-w: 1280px;
+            --slide-h: 720px;
+            --bg: #ffffff;
+            --ink: #0f172a;
+            --muted: #475569;
+            --line: #e2e8f0;
+            --soft: #f8fafc;
+            --soft2: #f1f5f9;
+            --a1: #2563eb;
+            --a2: #0ea5e9;
+            --a3: #10b981;
+            --a4: #f59e0b;
+            --a5: #8b5cf6;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+            --radius: 18px;
+            --radius2: 14px;
+            --pad: 46px;
+            --shadow: 0 18px 55px rgba(0, 0, 0, .30);
+            --shadow2: 0 10px 26px rgba(2, 6, 23, .10);
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            background: #0b1220;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--ink);
+        }
+        .topbar {
+            position: sticky; top: 0; z-index: 50;
+            padding: 10px 12px; background: rgba(11, 18, 32, .78);
+            backdrop-filter: blur(8px); border-bottom: 1px solid rgba(255, 255, 255, .08);
+            color: #e5e7eb; display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; flex-wrap: wrap;
+        }
+        .topbar .left {
+            font-weight: 850; font-size: 13px; letter-spacing: .2px; white-space: nowrap;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 10px; border-radius: 999px;
+            background: rgba(255, 255, 255, .10);
+            border: 1px solid rgba(255, 255, 255, .14);
+            font-weight: 850; font-size: 12px;
+        }
+        .topbar .right { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn {
+            border: 1px solid rgba(255, 255, 255, .16);
+            background: rgba(255, 255, 255, .06);
+            color: #e5e7eb;
+            padding: 8px 10px; border-radius: 12px;
+            font-weight: 850; font-size: 12px;
+            cursor: pointer; user-select: none;
+        }
+        .btn:hover { background: rgba(255, 255, 255, .10); }
+        .btn.primary {
+            background: rgba(255, 255, 255, .16);
+            color: #0b1220; border-color: rgba(255, 255, 255, .22);
+        }
+        .stage {
+            height: calc(100vh - 52px);
+            display: flex; align-items: center; justify-content: center; padding: 14px;
+        }
+        .deck { width: 100%; display: flex; justify-content: center; align-items: center; }
+        .slide {
+            width: var(--slide-w); height: var(--slide-h); background: var(--bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); overflow: hidden; position: relative; transform-origin: center center;
+            border: 1px solid rgba(2, 6, 23, .08);
+        }
+        .slide-top {
+            height: 64px;
+            background:
+                linear-gradient(90deg, rgba(37, 99, 235, .10), rgba(14, 165, 233, .06) 35%, rgba(255, 255, 255, 0) 75%),
+                linear-gradient(0deg, rgba(2, 6, 23, .04), rgba(2, 6, 23, .00));
+            border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); gap: 14px;
+        }
+        .slide-top .left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .mark { width: 12px; height: 12px; border-radius: 999px; background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 0 0 5px rgba(37, 99, 235, .12); flex: 0 0 auto; }
+        .school {
+            font-weight: 950; font-size: 14px; color: var(--ink); letter-spacing: .2px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 760px;
+        }
+        .slide-top .right { font-weight: 900; font-size: 13px; color: var(--muted); text-align: right; white-space: nowrap; }
+        .content { padding: 18px var(--pad) 76px; height: calc(var(--slide-h) - 64px); display: flex; flex-direction: column; gap: 16px; }
+        .title { margin: 0; font-size: 52px; line-height: 1.06; letter-spacing: -0.35px; color: var(--ink); }
+        .subtitle { margin: 0; font-size: 24px; color: var(--muted); line-height: 1.25; font-weight: 800; }
+        .chiprow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line);
+            background: var(--soft); font-weight: 900; color: var(--ink); font-size: 14px;
+            box-shadow: 0 6px 14px rgba(2, 6, 23, .06);
+        }
+        .chip svg { width: 16px; height: 16px; }
+        .c-blue svg { color: var(--a1); }
+        .c-cyan svg { color: var(--a2); }
+        .c-green svg { color: var(--a3); }
+        .c-amber svg { color: var(--a4); }
+        .c-purple svg { color: var(--a5); }
+        .grid2 { display: grid; grid-template-columns: 1.12fr .88fr; gap: 16px; align-items: start; flex: 1; min-height: 0; }
+        .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; flex: 1; min-height: 0; }
+        .box {
+            position: relative; border: 1px solid var(--line); background: var(--soft);
+            border-radius: var(--radius); padding: 16px 16px 16px 18px; box-shadow: var(--shadow2);
+            min-height: 0; overflow: hidden;
+        }
+        .box::before {
+            content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+            background: linear-gradient(180deg, rgba(37, 99, 235, .90), rgba(14, 165, 233, .65)); opacity: .55;
+        }
+        .box.alt { background: var(--soft2); }
+        .box.alt::before { background: linear-gradient(180deg, rgba(16, 185, 129, .85), rgba(245, 158, 11, .65)); opacity: .45; }
+        .box.warn::before { background: linear-gradient(180deg, rgba(245, 158, 11, .95), rgba(239, 68, 68, .60)); opacity: .45; }
+        .box h3 {
+            margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .55px;
+            color: var(--muted); font-weight: 950; display: flex; align-items: center; gap: 10px;
+        }
+        .box h3 svg { width: 18px; height: 18px; }
+        .i-blue { color: var(--a1); }
+        .i-cyan { color: var(--a2); }
+        .i-green { color: var(--a3); }
+        .i-amber { color: var(--a4); }
+        .i-purple { color: var(--a5); }
+        .box p, .box li {
+            margin: 0; font-size: 22px; line-height: 1.45; color: var(--ink); font-weight: 760;
+        }
+        .box ul { margin: 10px 0 0 22px; }
+        .box li { margin: 8px 0; }
+        .note { font-size: 18px; color: var(--muted); font-weight: 800; line-height: 1.35; }
+        .codewrap { position: relative; border-radius: var(--radius2); overflow: hidden; border: 1px solid var(--line); background: #fff; }
+        .copybtn {
+            position: absolute; top: 10px; right: 10px; z-index: 5;
+            border: 1px solid var(--line); background: rgba(248, 250, 252, .95); color: var(--ink);
+            padding: 7px 10px; border-radius: 12px; font-weight: 900; font-size: 12px;
+            cursor: pointer; display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 8px 18px rgba(2, 6, 23, .08);
+        }
+        .copybtn svg { width: 16px; height: 16px; color: var(--a1); }
+        pre.code, pre.out {
+            margin: 0; padding: 12px; padding-top: 44px;
+            font-family: var(--mono); font-size: 18px; line-height: 1.5; color: #0f172a;
+            white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+            overflow-x: hidden; overflow-y: auto; tab-size: 2;
+        }
+        .callout {
+            border: 1px solid var(--line); background: #ffffff; border-radius: var(--radius);
+            padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;
+            box-shadow: 0 10px 22px rgba(2, 6, 23, .08);
+        }
+        .callout svg { width: 22px; height: 22px; flex: 0 0 auto; color: var(--a1); }
+        .callout .text { font-size: 19px; color: var(--muted); font-weight: 850; line-height: 1.35; }
+        .footer {
+            position: absolute; left: 0; right: 0; bottom: 0; padding: 12px var(--pad);
+            border-top: 1px solid var(--line); background: #fff;
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            color: var(--muted); font-weight: 900; font-size: 14px;
+        }
+        .toast {
+            position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+            background: rgba(15, 23, 42, .92); color: #fff; padding: 10px 14px; border-radius: 14px;
+            font-weight: 900; font-size: 13px; box-shadow: 0 14px 35px rgba(0, 0, 0, .25);
+            opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; z-index: 9999;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+        .list-mode .stage { height: auto; align-items: flex-start; padding: 18px 14px 40px; }
+        .list-mode .deck { display: grid; gap: 20px; justify-items: center; width: 100%; }
+        @media print {
+            .topbar, .toast { display: none !important; }
+            body { background: #fff !important; }
+            .stage { height: auto !important; padding: 0 !important; }
+            .deck { display: block !important; }
+            .slide {
+                display: block !important; transform: none !important; width: 29.7cm !important; height: 21.0cm !important;
+                border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page;
+            }
+            .copybtn { display: none !important; }
+            pre.code, pre.out { overflow: visible !important; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="left">
+            <span class="pill" id="status">Slide 1/16</span>
+            <span>ETEAVS • Programação Desktop (Python) • Aula 04</span>
+        </div>
+        <div class="right">
+            <button class="btn" onclick="prev()">◀</button>
+            <button class="btn" onclick="next()">▶</button>
+            <button class="btn" onclick="toggleList()">Modo lista</button>
+            <button class="btn primary" onclick="window.print()">Salvar em PDF</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="deck" id="deck">
+            <!-- ICONS -->
+            <template id="ic-info">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" stroke="currentColor" stroke-width="2" />
+                    <path d="M12 10v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <path d="M12 7h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-code">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M8 9 5 12l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M16 9 19 12l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M14 7 10 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-check">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </template>
+            <template id="ic-folder">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
+                        stroke="currentColor" stroke-width="2" />
+                </svg>
+            </template>
+            <template id="ic-bolt">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M13 2 3 14h7l-1 8 12-14h-7l-1-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                </svg>
+            </template>
+            <template id="ic-plus">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+            <template id="ic-copy">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M9 9h10v10H9V9Z" stroke="currentColor" stroke-width="2" />
+                    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </template>
+
+            <!-- SLIDE 1 -->
+            <section class="slide" data-title="Capa">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Escola Técnica Estadual Ariano Vilar Suassuna (ETEAVS)</div>
+                    </div>
+                    <div class="right">Aula 04 • Semana 4 • 19h–22h</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Programação Desktop (Python)</h1>
+                    <p class="subtitle">Aula 04 — Estrutura WHILE</p>
+                    <div class="chiprow">
+                        <span class="chip c-blue"><span class="ico" data-icon="ic-plus"></span> Teoria base</span>
+                        <span class="chip c-green"><span class="ico" data-icon="ic-check"></span> Exercícios guiados</span>
+                        <span class="chip c-amber"><span class="ico" data-icon="ic-bolt"></span> Menu em terminal</span>
+                    </div>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Objetivos de hoje</h3>
+                            <ul>
+                                <li>Entender repetição com <b>while</b>.</li>
+                                <li>Validar entrada do usuário.</li>
+                                <li>Criar menu simples no terminal.</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Produto da aula</h3>
+                            <ul>
+                                <li>Menu com opção sair</li>
+                                <li>Validação de número</li>
+                                <li>Loop funcionando</li>
+                            </ul>
+                            <div class="callout" style="margin-top:12px;">
+                                <span class="ico" data-icon="ic-info"></span>
+                                <div class="text">Começa o módulo de repetição.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Professor: Ailson Gomes de Oliveira</div>
+                    <div>Slide 1</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2 -->
+            <section class="slide" data-title="Roteiro">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Aula 04 — Roteiro</div>
+                    </div>
+                    <div class="right">4h • conceito → prática</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Roteiro da noite</h1>
+                    <p class="subtitle">Repetição controlada</p>
+                    <div class="grid3">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Bloco 1</h3>
+                            <ul>
+                                <li>Conceito de laço</li>
+                                <li>Condição de parada</li>
+                                <li>Validação</li>
+                            </ul>
+                        </div>
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Bloco 2</h3>
+                            <ul>
+                                <li>While na prática</li>
+                                <li>Menu simples</li>
+                                <li>Erros comuns</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Blocos 3–4</h3>
+                            <ul>
+                                <li>Prática orientada</li>
+                                <li>Menu com 3 opções</li>
+                                <li>Exercício evolutivo</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="callout">
+                        <span class="ico" data-icon="ic-folder"></span>
+                        <div class="text">Regra: todo laço precisa de uma condição de parada.</div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>30% explicação • 70% prática</div>
+                    <div>Slide 2</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3 -->
+            <section class="slide" data-title="Teoria 1">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — WHILE</div>
+                    </div>
+                    <div class="right">conceito</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">O que é o while?</h1>
+                    <p class="subtitle">Repetir enquanto a condição for verdadeira</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Ideia principal</h3>
+                            <ul>
+                                <li>O bloco repete até a condição ficar falsa.</li>
+                                <li>É útil quando não sabemos quantas vezes.</li>
+                                <li>Precisa alterar a condição dentro do laço.</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Cuidado</h3>
+                            <ul>
+                                <li>Se a condição nunca muda, vira loop infinito.</li>
+                                <li>Sempre planeje a saída do laço.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Repetir sem travar é a meta.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Repetição com controle</div>
+                    <div>Slide 3</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4 -->
+            <section class="slide" data-title="Teoria 2">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Validação</div>
+                    </div>
+                    <div class="right">entrada segura</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Validação de dados</h1>
+                    <p class="subtitle">Só aceita o que é correto</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Por que validar?</h3>
+                            <ul>
+                                <li>Evita erro de cálculo.</li>
+                                <li>Garante dados corretos no sistema.</li>
+                                <li>Melhora a experiência do usuário.</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Como fazer</h3>
+                            <ul>
+                                <li>Use <b>while</b> até a entrada ser válida.</li>
+                                <li>Mostre mensagem de erro clara.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Sem validação, o programa fica frágil.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Entrada confiável</div>
+                    <div>Slide 4</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5 -->
+            <section class="slide" data-title="Teoria 3">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Menus</div>
+                    </div>
+                    <div class="right">terminal</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Menus em terminal</h1>
+                    <p class="subtitle">Repetir ate o usuario sair</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Estrutura basica</h3>
+                            <ul>
+                                <li>Mostrar opcoes</li>
+                                <li>Ler escolha</li>
+                                <li>Executar acao</li>
+                                <li>Repetir</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Regra do menu</h3>
+                            <ul>
+                                <li>Precisa ter uma opcao sair.</li>
+                                <li>Opcoes invalidas precisam de aviso.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Menu bem feito evita confusao.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Base para sistemas completos</div>
+                    <div>Slide 5</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6 -->
+            <section class="slide" data-title="Código 1">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Exemplo 1 — Contador</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Contando com while</h1>
+                    <p class="subtitle">Repetir ate um limite</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+i = 1
+while i <= 5:
+    print("Numero:", i)
+    i = i + 1
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Numero: 1
+Numero: 2
+Numero: 3
+Numero: 4
+Numero: 5
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Contador simples</div>
+                    <div>Slide 6</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7 -->
+            <section class="slide" data-title="Código 2">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Exemplo 2 — Validação</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Validar entrada</h1>
+                    <p class="subtitle">Repete ate digitar correto</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+opcao = -1
+while opcao < 1 or opcao > 3:
+    opcao = int(input("Digite 1, 2 ou 3: "))
+print("Opcao valida:", opcao)
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Digite 1, 2 ou 3: 7
+Digite 1, 2 ou 3: 2
+Opcao valida: 2
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Entrada segura</div>
+                    <div>Slide 7</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8 -->
+            <section class="slide" data-title="Código 3">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Exemplo 3 — Menu</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Menu simples</h1>
+                    <p class="subtitle">Repetir ate sair</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+opcao = ""
+while opcao != "0":
+    print("1) Somar")
+    print("2) Subtrair")
+    print("0) Sair")
+    opcao = input("Escolha: ")
+    if opcao == "1":
+        print("Somando...")
+    elif opcao == "2":
+        print("Subtraindo...")
+    elif opcao != "0":
+        print("Opcao invalida")
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+1) Somar
+2) Subtrair
+0) Sair
+Escolha: 3
+Opcao invalida
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Menu funcional</div>
+                    <div>Slide 8</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 9 -->
+            <section class="slide" data-title="Teoria 4">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Teoria — Erros comuns</div>
+                    </div>
+                    <div class="right">atenção</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Erros comuns no while</h1>
+                    <p class="subtitle">Evite loop infinito</p>
+                    <div class="grid2">
+                        <div class="box warn">
+                            <h3><span class="ico i-amber" data-icon="ic-info"></span> Problemas</h3>
+                            <ul>
+                                <li>Condição que nunca muda</li>
+                                <li>Variável não atualizada</li>
+                                <li>Opção sem validação</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Solução</h3>
+                            <ul>
+                                <li>Atualize a variável dentro do laço.</li>
+                                <li>Teste com valores pequenos.</li>
+                                <li>Use mensagens claras.</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Se travar: pare e revise a condição.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Controle total</div>
+                    <div>Slide 9</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10 -->
+            <section class="slide" data-title="Prática">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Prática orientada</div>
+                    </div>
+                    <div class="right">exercícios</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Prática orientada</h1>
+                    <p class="subtitle">Repetição com validação</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Exercícios guiados</h3>
+                            <ul>
+                                <li>Senha correta com 3 tentativas</li>
+                                <li>Somar numeros ate digitar 0</li>
+                                <li>Contar de 1 ate N</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-amber" data-icon="ic-bolt"></span> Exercício evolutivo</h3>
+                            <ul>
+                                <li>Menu com 3 opcoes</li>
+                                <li>Validacao de entrada</li>
+                                <li>Opcao sair</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Guarde esse menu para o proximo encontro.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Meta: repetir com controle</div>
+                    <div>Slide 10</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 11 -->
+            <section class="slide" data-title="Modelo">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Modelo — Senha</div>
+                    </div>
+                    <div class="right">código</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Modelo: senha com tentativas</h1>
+                    <p class="subtitle">Validacao com while</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-cyan" data-icon="ic-code"></span> Código</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="code" data-normalize>
+senha_correta = "1234"
+tentativas = 0
+senha = ""
+while senha != senha_correta and tentativas < 3:
+    senha = input("Senha: ")
+    tentativas = tentativas + 1
+if senha == senha_correta:
+    print("Acesso liberado")
+else:
+    print("Acesso bloqueado")
+                </pre>
+                            </div>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Saída esperada</h3>
+                            <div class="codewrap">
+                                <button class="copybtn" type="button" data-copy-target="pre">
+                                    <span class="ico" data-icon="ic-copy"></span> Copiar
+                                </button>
+                                <pre class="out" data-normalize>
+Senha: 0000
+Senha: 1111
+Senha: 1234
+Acesso liberado
+                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Modelo completo</div>
+                    <div>Slide 11</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12 -->
+            <section class="slide" data-title="Checklist">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Checklist</div>
+                    </div>
+                    <div class="right">antes de sair</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Checklist de saída</h1>
+                    <p class="subtitle">Confirme antes de ir embora</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Você conseguiu?</h3>
+                            <ul>
+                                <li>Usar while sem travar</li>
+                                <li>Validar entrada corretamente</li>
+                                <li>Criar menu simples</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Próxima aula (Aula 05)</h3>
+                            <ul>
+                                <li>Laço <b>for</b></li>
+                                <li>Contadores e acumuladores</li>
+                                <li>Simulacao de caixa</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Traga o notebook salvo.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>While dominado</div>
+                    <div>Slide 12</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 13 -->
+            <section class="slide" data-title="Material">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Material completo</div>
+                    </div>
+                    <div class="right">PDF</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Como gerar PDF do material</h1>
+                    <p class="subtitle">Para estudar depois</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Para projetar</h3>
+                            <ul>
+                                <li>Use setas para navegar</li>
+                                <li>Modo lista: botao "Modo lista"</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Para PDF</h3>
+                            <ul>
+                                <li><b>Ctrl+P</b> (Imprimir)</li>
+                                <li>Layout: <b>Paisagem</b></li>
+                                <li>Destino: <b>Salvar em PDF</b></li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Impressao gera todos os slides.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Voce controla: projetar ou exportar</div>
+                    <div>Slide 13</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 14 -->
+            <section class="slide" data-title="Agradecimento">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Obrigado!</div>
+                    </div>
+                    <div class="right">perfil do professor</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Obrigado pela aula!</h1>
+                    <p class="subtitle">Nos vemos na proxima semana</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Professor</h3>
+                            <ul>
+                                <li><b>Ailson Gomes de Oliveira</b></li>
+                                <li>Licenciado em Computacao</li>
+                                <li>Mestre em Engenharia da Computacao</li>
+                                <li>Doutorando em Engenharia da Computacao</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-purple" data-icon="ic-folder"></span> Contato</h3>
+                            <ul>
+                                <li>Email: ailson@softpop.com.br</li>
+                                <li>Lattes: lattes.cnpq.br/7719679249347094</li>
+                            </ul>
+                            <p class="note" style="margin-top:10px;">Curriculo: https://lattes.cnpq.br/7719679249347094</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Fechamento</div>
+                    <div>Slide 14</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 15 -->
+            <section class="slide" data-title="Espaco 1">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Espaco de anotacoes</div>
+                    </div>
+                    <div class="right">observacoes</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Espaco para anotacoes</h1>
+                    <p class="subtitle">Use este slide para observacoes em sala</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Dica</h3>
+                            <ul>
+                                <li>Use para reforcar pontos da aula.</li>
+                                <li>Mostre exemplos extras se precisar.</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Sugestao</h3>
+                            <ul>
+                                <li>Explique por que loops travam.</li>
+                                <li>Mostre como sair com seguranca.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Material de apoio</div>
+                    <div>Slide 15</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 16 -->
+            <section class="slide" data-title="Fechamento final">
+                <div class="slide-top">
+                    <div class="left"><span class="mark"></span>
+                        <div class="school">Fechamento</div>
+                    </div>
+                    <div class="right">ultima mensagem</div>
+                </div>
+                <div class="content">
+                    <h1 class="title">Aula concluida</h1>
+                    <p class="subtitle">Continue praticando em casa</p>
+                    <div class="grid2">
+                        <div class="box">
+                            <h3><span class="ico i-blue" data-icon="ic-info"></span> Lembrete</h3>
+                            <ul>
+                                <li>Revise o while e validacao.</li>
+                                <li>Repita os exemplos com novos dados.</li>
+                            </ul>
+                        </div>
+                        <div class="box alt">
+                            <h3><span class="ico i-green" data-icon="ic-check"></span> Proxima aula</h3>
+                            <ul>
+                                <li>Entraremos no laço for.</li>
+                                <li>Mais contadores e acumuladores.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div>Fim do encontro</div>
+                    <div>Slide 16</div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Copiado!</div>
+
+    <script>
+        (function () {
+            const templates = {};
+            document.querySelectorAll('template[id]').forEach(t => {
+                const el = t.content.firstElementChild;
+                if (el) templates[t.id] = el;
+            });
+            document.querySelectorAll('.ico[data-icon]').forEach(span => {
+                const id = span.getAttribute('data-icon');
+                const src = templates[id];
+                if (src) span.replaceWith(src.cloneNode(true));
+                else span.remove();
+            });
+        })();
+        function normalizePre(pre) {
+            let text = pre.textContent.replace(/\r\n/g, '\n');
+            text = text.replace(/^\n+/, '').replace(/\n+$/, '');
+            const lines = text.split('\n');
+            let minIndent = Infinity;
+            for (const line of lines) {
+                if (line.trim() === '') continue;
+                const m = line.match(/^(\s+)/);
+                if (m) minIndent = Math.min(minIndent, m[1].length);
+                else { minIndent = 0; break; }
+            }
+            if (minIndent !== Infinity && minIndent > 0) {
+                text = lines.map(l => l.startsWith(' '.repeat(minIndent)) ? l.slice(minIndent) : l).join('\n');
+            }
+            pre.textContent = text;
+        }
+        document.querySelectorAll('pre[data-normalize]').forEach(normalizePre);
+        const toast = document.getElementById('toast');
+        let toastTimer = null;
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 900);
+        }
+        async function copyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Copiado!');
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Copiado!');
+                } catch (err) {
+                    showToast('Nao foi possivel copiar');
+                }
+                document.body.removeChild(ta);
+            }
+        }
+        document.querySelectorAll('.copybtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const wrap = btn.closest('.codewrap');
+                const pre = wrap ? wrap.querySelector('pre') : null;
+                if (pre) copyText(pre.textContent);
+            });
+        });
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const status = document.getElementById('status');
+        let idx = 0;
+        let listMode = false;
+        function fitSlide(slide) {
+            const topbarH = 52;
+            const availW = window.innerWidth - 28;
+            const availH = window.innerHeight - topbarH - 28;
+            const scale = Math.min(availW / 1280, availH / 720, 1);
+            slide.style.transform = `scale(${scale})`;
+        }
+        function updateStatus() { status.textContent = `Slide ${idx + 1}/${slides.length}`; }
+        function showOne() {
+            slides.forEach((s, i) => s.style.display = (i === idx ? 'block' : 'none'));
+            fitSlide(slides[idx]);
+            updateStatus();
+        }
+        function showAll() {
+            slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; });
+            status.textContent = `Lista (${slides.length} slides)`;
+        }
+        function next() { if (listMode) return; idx = Math.min(idx + 1, slides.length - 1); showOne(); }
+        function prev() { if (listMode) return; idx = Math.max(idx - 1, 0); showOne(); }
+        function toggleList() {
+            listMode = !listMode;
+            document.body.classList.toggle('list-mode', listMode);
+            if (listMode) showAll(); else showOne();
+        }
+        window.toggleList = toggleList;
+        window.next = next;
+        window.prev = prev;
+        window.addEventListener('beforeprint', () => { slides.forEach(s => { s.style.display = 'block'; s.style.transform = 'none'; }); });
+        window.addEventListener('afterprint', () => { if (listMode) showAll(); else showOne(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') next();
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+            if (e.key.toLowerCase() === 'l') toggleList();
+            if (e.key.toLowerCase() === 'c') {
+                if (listMode) return;
+                const visible = slides[idx];
+                const pre = visible ? visible.querySelector('.codewrap pre') : null;
+                if (pre) copyText(pre.textContent);
+            }
+        });
+        window.addEventListener('resize', () => { if (!listMode && slides[idx]) fitSlide(slides[idx]); });
+        showOne();
+    </script>
+</body>
+
+</html>
